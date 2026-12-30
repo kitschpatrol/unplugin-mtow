@@ -13,7 +13,7 @@ import { mtow } from './index'
  * 	;```ts
  * 	// rsbuild.config.ts
  * 	import { defineConfig } from '@rsbuild/core'
- * 	import mtow from 'unplugin-mtow/rsbuild'
+ * 	import mtow from '@kitschpatrol/unplugin-mtow/rsbuild'
  *
  * 	export default defineConfig({
  * 	  plugins: [mtow()],

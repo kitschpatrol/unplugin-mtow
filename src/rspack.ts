@@ -12,7 +12,7 @@ import { mtow } from './index'
  * @example
  * 	;```js
  * 	// rspack.config.js
- * 	import mtow from 'unplugin-mtow/rspack'
+ * 	import mtow from '@kitschpatrol/unplugin-mtow/rspack'
  *
  * 	export default {
  * 	  plugins: [mtow()],

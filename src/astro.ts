@@ -54,7 +54,7 @@ function createCheckIntegration(options: Options): AstroIntegration {
  * 	;```ts
  * 	// astro.config.ts
  * 	import { defineConfig } from 'astro/config'
- * 	import mtow from 'unplugin-mtow/astro'
+ * 	import mtow from '@kitschpatrol/unplugin-mtow/astro'
  *
  * 	export default defineConfig({
  * 	  integrations: [mtow()],

@@ -1,5 +1,5 @@
 {
-	"name": "unplugin-mtow-playground",
+	"name": "@kitschpatrol/unplugin-mtow-playground",
 	"private": true,
 	"description": "Local playground for evaluating unplugin-mtow.",
 	"type": "module",

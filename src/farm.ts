@@ -12,7 +12,7 @@ import { mtow } from './index'
  * @example
  * 	;```ts
  * 	// farm.config.js
- * 	import mtow from 'unplugin-mtow/farm'
+ * 	import mtow from '@kitschpatrol/unplugin-mtow/farm'
  *
  * 	export default {
  * 	  plugins: [mtow()],

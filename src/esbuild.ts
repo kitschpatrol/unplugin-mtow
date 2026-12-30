@@ -14,7 +14,7 @@ import { mtow } from './index'
  * @example
  * 	;```ts
  * 	import { build } from 'esbuild'
- * 	import mtow from 'unplugin-mtow/esbuild'
+ * 	import mtow from '@kitschpatrol/unplugin-mtow/esbuild'
  *
  * 	build({ plugins: [mtow()] })
  * 	```

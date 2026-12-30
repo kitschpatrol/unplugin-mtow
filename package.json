@@ -1,5 +1,5 @@
 {
-	"name": "unplugin-mtow",
+	"name": "@kitschpatrol/unplugin-mtow",
 	"version": "0.0.0",
 	"description": "Unplugin to make sure your build is within platform limits before deployment.",
 	"keywords": [
@@ -157,5 +157,8 @@
 	"packageManager": "pnpm@12.31.0",
 	"engines": {
 		"node": "^24.16.0 || >=26.3.0"
+	},
+	"publishConfig": {
+		"access": "public"
 	}
 }

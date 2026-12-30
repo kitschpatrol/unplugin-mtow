@@ -12,7 +12,7 @@ import { mtow } from './index'
  * @example
  * 	;```ts
  * 	// vite.config.ts
- * 	import mtow from 'unplugin-mtow/vite'
+ * 	import mtow from '@kitschpatrol/unplugin-mtow/vite'
  *
  * 	export default defineConfig({
  * 	  plugins: [mtow()],

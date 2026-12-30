@@ -1,12 +1,8 @@
-<!-- title -->
-
 # unplugin-mtow
-
-<!-- /title -->
 
 <!-- badges -->
 
-[![NPM Package unplugin-mtow](https://img.shields.io/npm/v/unplugin-mtow.svg)](https://www.npmjs.com/package/unplugin-mtow)
+[![NPM Package @kitschpatrol/unplugin-mtow](https://img.shields.io/npm/v/@kitschpatrol/unplugin-mtow.svg)](https://www.npmjs.com/package/@kitschpatrol/unplugin-mtow)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/license/mit)
 [![CI](https://github.com/kitschpatrol/unplugin-mtow/actions/workflows/ci.yml/badge.svg)](https://github.com/kitschpatrol/unplugin-mtow/actions/workflows/ci.yml)
 
@@ -58,7 +54,7 @@ It's built on [unplugin](https://unplugin.unjs.io), so it works with Vite, webpa
 #### 1. Install the plugin package
 
 ```sh
-npm install --save-dev unplugin-mtow
+npm install --save-dev @kitschpatrol/unplugin-mtow
 ```
 
 #### 2. Add the plugin to your bundler's configuration file
@@ -70,7 +66,7 @@ Put it last in the list of plugins, so the others are done adding files when it 
 
 ```ts
 // Your vite.config.ts
-import mtow from 'unplugin-mtow/vite'
+import mtow from '@kitschpatrol/unplugin-mtow/vite'
 import { defineConfig } from 'vite'
 
 export default defineConfig({
@@ -87,8 +83,8 @@ This also covers frameworks configured through `vite.config.ts`, but [some of th
 
 ```ts
 // Your astro.config.ts
+import mtow from '@kitschpatrol/unplugin-mtow/astro'
 import { defineConfig } from 'astro/config'
-import mtow from 'unplugin-mtow/astro'
 
 export default defineConfig({
   integrations: [mtow()],
@@ -103,7 +99,7 @@ export default defineConfig({
 ```ts
 // Your nuxt.config.ts
 export default defineNuxtConfig({
-  modules: ['unplugin-mtow/nuxt'],
+  modules: ['@kitschpatrol/unplugin-mtow/nuxt'],
   mtow: {
     // Plugin options here
   },
@@ -117,7 +113,7 @@ export default defineNuxtConfig({
 
 ```js
 // Your rollup.config.js
-import mtow from 'unplugin-mtow/rollup'
+import mtow from '@kitschpatrol/unplugin-mtow/rollup'
 
 export default {
   plugins: [mtow()],
@@ -131,8 +127,8 @@ export default {
 
 ```ts
 // Your rolldown.config.ts
+import mtow from '@kitschpatrol/unplugin-mtow/rolldown'
 import { defineConfig } from 'rolldown'
-import mtow from 'unplugin-mtow/rolldown'
 
 export default defineConfig({
   plugins: [mtow()],
@@ -146,7 +142,7 @@ export default defineConfig({
 
 ```js
 // Your webpack.config.js
-import mtow from 'unplugin-mtow/webpack'
+import mtow from '@kitschpatrol/unplugin-mtow/webpack'
 
 export default {
   plugins: [mtow()],
@@ -160,7 +156,7 @@ export default {
 
 ```js
 // Your rspack.config.js
-import mtow from 'unplugin-mtow/rspack'
+import mtow from '@kitschpatrol/unplugin-mtow/rspack'
 
 export default {
   plugins: [mtow()],
@@ -174,8 +170,8 @@ export default {
 
 ```ts
 // Your rsbuild.config.ts
+import mtow from '@kitschpatrol/unplugin-mtow/rsbuild'
 import { defineConfig } from '@rsbuild/core'
-import mtow from 'unplugin-mtow/rsbuild'
 
 export default defineConfig({
   plugins: [mtow()],
@@ -188,8 +184,8 @@ export default defineConfig({
 <summary>esbuild</summary>
 
 ```ts
+import mtow from '@kitschpatrol/unplugin-mtow/esbuild'
 import { build } from 'esbuild'
-import mtow from 'unplugin-mtow/esbuild'
 
 await build({
   bundle: true,
@@ -207,7 +203,7 @@ await build({
 ```ts
 // Your farm.config.ts
 import { defineConfig } from '@farmfe/core'
-import mtow from 'unplugin-mtow/farm'
+import mtow from '@kitschpatrol/unplugin-mtow/farm'
 
 export default defineConfig({
   plugins: [mtow()],
@@ -220,7 +216,7 @@ export default defineConfig({
 <summary>Bun</summary>
 
 ```ts
-import mtow from 'unplugin-mtow/bun'
+import mtow from '@kitschpatrol/unplugin-mtow/bun'
 
 await Bun.build({
   entrypoints: ['./src/index.ts'],

@@ -14,7 +14,7 @@ import { mtow } from './index'
  * @example
  * 	;```js
  * 	// webpack.config.js
- * 	import mtow from 'unplugin-mtow/webpack'
+ * 	import mtow from '@kitschpatrol/unplugin-mtow/webpack'
  *
  * 	export default {
  * 	  plugins: [mtow()],

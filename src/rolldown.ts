@@ -12,7 +12,7 @@ import { mtow } from './index'
  * @example
  * 	;```ts
  * 	// rolldown.config.js
- * 	import mtow from 'unplugin-mtow/rolldown'
+ * 	import mtow from '@kitschpatrol/unplugin-mtow/rolldown'
  *
  * 	export default {
  * 	  plugins: [mtow()],

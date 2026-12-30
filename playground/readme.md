@@ -1,6 +1,6 @@
 <!-- title -->
 
-# unplugin-mtow-playground
+# @kitschpatrol/unplugin-mtow-playground
 
 <!-- /title -->
 

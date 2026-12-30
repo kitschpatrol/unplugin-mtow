@@ -14,7 +14,7 @@ import { mtow } from './index'
  * @example
  * 	;```ts
  * 	// Build with Bun
- * 	import mtow from 'unplugin-mtow/bun'
+ * 	import mtow from '@kitschpatrol/unplugin-mtow/bun'
  *
  * 	Bun.build({ plugins: [mtow()] })
  * 	```

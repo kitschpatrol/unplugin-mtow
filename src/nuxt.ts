@@ -10,7 +10,6 @@ import { validateOptions } from 'mtow'
 import type { Options } from './core/options'
 import { checkBuild } from './core/check-build'
 
-const name = 'unplugin-mtow'
 const workerPresets = new Set([
 	'cloudflare-durable',
 	'cloudflare-module',
@@ -26,14 +25,14 @@ const workerPresets = new Set([
  * 	;```ts
  * 	// nuxt.config.ts
  * 	export default defineNuxtConfig({
- * 	  modules: ['unplugin-mtow/nuxt'],
+ * 	  modules: ['@kitschpatrol/unplugin-mtow/nuxt'],
  * 	})
  * 	```
  */
 const nuxtModule: NuxtModule<Options> = defineNuxtModule<Options>({
 	meta: {
 		configKey: 'mtow',
-		name,
+		name: '@kitschpatrol/unplugin-mtow',
 	},
 	setup(options, nuxt) {
 		// Find mistakes now instead of at the end of the build
@@ -66,7 +65,7 @@ const nuxtModule: NuxtModule<Options> = defineNuxtModule<Options>({
 					{ ...options, worker: options.worker ?? (hasWorker ? serverDir : undefined) },
 					{
 						folders: [isPages ? dir : publicDir],
-						logger: useLogger(name),
+						logger: useLogger('unplugin-mtow'),
 						root: nuxt.options.rootDir,
 					},
 				)

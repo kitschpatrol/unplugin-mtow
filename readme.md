@@ -16,7 +16,7 @@
 
 ## Overview
 
-It's a thin wrapper around [mtow](https://github.com/kitschpatrol/mtow), a tool for checking a site's build against the limits of the platform that hosts it.
+Bundler plugin for [mtow](https://github.com/kitschpatrol/mtow), a tool for checking a site's build against the limits of the platform that hosts it.
 
 By default, this plugin checks your site's build output against the limits of Cloudflare Workers' free plan as soon as it's finished. If the build has too many files, or a file that's too large, it fails and tells you why:
 
@@ -38,6 +38,8 @@ It also warns you when a build gets close to a limit, so you can do something ab
 It knows the limits of Cloudflare Workers, Cloudflare Pages, Netlify, Vercel, GitHub Pages, and [several other platforms](https://github.com/kitschpatrol/mtow#limits). On Cloudflare, it also checks your `_headers` and `_redirects` files, and the size of your Worker's code.
 
 It's built on [unplugin](https://unplugin.unjs.io), so it works with Vite, webpack, Rspack, Rsbuild, Rollup, Rolldown, esbuild, Farm, and Bun. An Astro integration and a Nuxt module are also included.
+
+The name is borrowed from aviation's [maximum takeoff weight](https://en.wikipedia.org/wiki/Maximum_takeoff_weight) (MTOW).
 
 ## Getting started
 

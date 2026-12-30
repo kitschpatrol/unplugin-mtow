@@ -1,0 +1,144 @@
+{
+	"name": "unplugin-mtow",
+	"version": "0.0.0",
+	"description": "An unplugin project.",
+	"keywords": [
+		"unplugin",
+		"vite",
+		"webpack",
+		"rspack",
+		"rsbuild",
+		"rollup",
+		"rolldown",
+		"esbuild",
+		"farm",
+		"bun",
+		"astro",
+		"withastro",
+		"transform",
+		"npm-package"
+	],
+	"homepage": "https://github.com/kitschpatrol/unplugin-mtow",
+	"bugs": "https://github.com/kitschpatrol/unplugin-mtow/issues",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/kitschpatrol/unplugin-mtow.git"
+	},
+	"license": "MIT",
+	"author": {
+		"name": "Eric Mika",
+		"email": "eric@ericmika.com",
+		"url": "https://ericmika.com"
+	},
+	"sideEffects": false,
+	"type": "module",
+	"exports": {
+		".": "./dist/index.js",
+		"./api": "./dist/api.js",
+		"./astro": "./dist/astro.js",
+		"./bun": "./dist/bun.js",
+		"./esbuild": "./dist/esbuild.js",
+		"./farm": "./dist/farm.js",
+		"./package.json": "./package.json",
+		"./rolldown": "./dist/rolldown.js",
+		"./rollup": "./dist/rollup.js",
+		"./rsbuild": "./dist/rsbuild.js",
+		"./rspack": "./dist/rspack.js",
+		"./vite": "./dist/vite.js",
+		"./webpack": "./dist/webpack.js"
+	},
+	"main": "./dist/index.js",
+	"module": "./dist/index.js",
+	"types": "./dist/index.d.ts",
+	"typesVersions": {
+		"*": {
+			"*": [
+				"./dist/*",
+				"./*"
+			]
+		}
+	},
+	"files": [
+		"dist"
+	],
+	"scripts": {
+		"bench": "vitest bench --run",
+		"bench:baseline": "vitest bench --run",
+		"build": "tsdown",
+		"clean-deep": "shx rm -f pnpm-lock.yaml && git clean -fdX",
+		"dev": "tsdown --watch",
+		"fix": "pnpm build && ksc fix",
+		"lint": "pnpm build && ksc lint",
+		"play": "poptab && pnpm -C playground run dev",
+		"release": "bumpp --commit 'Release: %s' --all --execute 'chagent --root-changelog package --skip-package playground' && pnpm build && pnpm publish --otp $(op item get npm --otp)",
+		"test": "vitest run"
+	},
+	"dependencies": {
+		"@types/node": "~24.13.6",
+		"unplugin": "^3.8.0"
+	},
+	"devDependencies": {
+		"@farmfe/core": ">=2.0.2",
+		"@kitschpatrol/chagent": "^0.11.0",
+		"@kitschpatrol/shared-config": "^8.16.0",
+		"@rsbuild/core": "^2.3.10",
+		"@rspack/core": "^2.3.7",
+		"@vitest/browser-playwright": "^5.1.2",
+		"astro": "^7.5.4",
+		"bumpp": "^12.3.0",
+		"esbuild": "*",
+		"poptab": "^1.2.4",
+		"rolldown": "^1.6.0",
+		"rollup": "^5.2.1",
+		"shx": "^0.4.0",
+		"tsdown": "^0.23.13",
+		"typescript": "~6.0.3",
+		"vite": "^8.4.6",
+		"vitest": "^5.1.2",
+		"webpack": "^5.114.5"
+	},
+	"peerDependencies": {
+		"@farmfe/core": ">=1",
+		"@rsbuild/core": "^1.0.1 || ^2",
+		"@rspack/core": "^1 || ^2",
+		"astro": "^4 || ^5 || ^6 || ^7",
+		"esbuild": "*",
+		"rolldown": "^1",
+		"rollup": "^4.1 || ^5",
+		"vite": ">=3",
+		"webpack": "^5"
+	},
+	"peerDependenciesMeta": {
+		"@farmfe/core": {
+			"optional": true
+		},
+		"@rsbuild/core": {
+			"optional": true
+		},
+		"@rspack/core": {
+			"optional": true
+		},
+		"astro": {
+			"optional": true
+		},
+		"esbuild": {
+			"optional": true
+		},
+		"rolldown": {
+			"optional": true
+		},
+		"rollup": {
+			"optional": true
+		},
+		"vite": {
+			"optional": true
+		},
+		"webpack": {
+			"optional": true
+		}
+	},
+	"packageManager": "pnpm@12.31.0",
+	"engines": {
+		"node": "^24.16.0 || >=26.3.0"
+	}
+}

@@ -14,11 +14,34 @@
 
 <!-- short-description -->
 
-**An unplugin project.**
+**Unplugin to make sure your build is within platform limits before deployment.**
 
 <!-- /short-description -->
 
 ## Overview
+
+It's a thin wrapper around [mtow](https://github.com/kitschpatrol/mtow), a tool for checking a site's build against the limits of the platform that hosts it.
+
+By default, this plugin checks your site's build output against the limits of Cloudflare Workers' free plan as soon as it's finished. If the build has too many files, or a file that's too large, it fails and tells you why:
+
+```txt
+Cloudflare Workers (Free)
+1,204 files, 119.4 MiB in dist
+
+✓ Files         1,204 of 20,000 (6%)
+✗ Largest file  31.2 MiB of 25 MiB (124%)
+    31.2 MiB  videos/intro.mp4
+    22.8 MiB  models/plane.glb
+
+Over 1 limit.
+See https://developers.cloudflare.com/workers/platform/limits/#static-assets
+```
+
+It also warns you when a build gets close to a limit, so you can do something about it before a deployment fails.
+
+It knows the limits of Cloudflare Workers, Cloudflare Pages, Netlify, Vercel, GitHub Pages, and [several other platforms](https://github.com/kitschpatrol/mtow#limits). On Cloudflare, it also checks your `_headers` and `_redirects` files, and the size of your Worker's code.
+
+It's built on [unplugin](https://unplugin.unjs.io), so it works with Vite, webpack, Rspack, Rsbuild, Rollup, Rolldown, esbuild, Farm, and Bun. An Astro integration and a Nuxt module are also included.
 
 ## Getting started
 
@@ -30,41 +53,60 @@
 
 <!-- /dependencies -->
 
-<!-- development-dependencies -->
-
-### Development dependencies
-
-- [pnpm](https://pnpm.io/) 12.31.0
-
-<!-- /development-dependencies -->
-
-<!-- install -->
-
 ### Installation
 
-Add it to your project:
+#### 1. Install the plugin package
 
 ```sh
-npm install unplugin-mtow
+npm install --save-dev unplugin-mtow
 ```
 
-<!-- /install -->
+#### 2. Add the plugin to your bundler's configuration file
 
-## Usage
+Put it last in the list of plugins, so the others are done adding files when it runs.
 
-Import the entry point for your bundler and add it to the plugin list.
-
-<details>
+<details open>
 <summary>Vite</summary>
 
-In `vite.config.ts`:
-
 ```ts
-import starter from 'unplugin-mtow/vite'
+// Your vite.config.ts
+import mtow from 'unplugin-mtow/vite'
 import { defineConfig } from 'vite'
 
 export default defineConfig({
-  plugins: [starter()],
+  plugins: [mtow()],
+})
+```
+
+This also covers frameworks configured through `vite.config.ts`, but [some of them](#frameworks) need an option.
+
+</details>
+
+<details>
+<summary>Astro</summary>
+
+```ts
+// Your astro.config.ts
+import { defineConfig } from 'astro/config'
+import mtow from 'unplugin-mtow/astro'
+
+export default defineConfig({
+  integrations: [mtow()],
+})
+```
+
+</details>
+
+<details>
+<summary>Nuxt</summary>
+
+```ts
+// Your nuxt.config.ts
+export default defineNuxtConfig({
+  modules: ['unplugin-mtow/nuxt'],
+  mtow: {
+    // Plugin options here
+  },
 })
 ```
 
@@ -73,13 +115,12 @@ export default defineConfig({
 <details>
 <summary>Rollup</summary>
 
-In `rollup.config.js`:
-
 ```js
-import starter from 'unplugin-mtow/rollup'
+// Your rollup.config.js
+import mtow from 'unplugin-mtow/rollup'
 
 export default {
-  plugins: [starter()],
+  plugins: [mtow()],
 }
 ```
 
@@ -88,14 +129,13 @@ export default {
 <details>
 <summary>Rolldown</summary>
 
-In `rolldown.config.ts`:
-
 ```ts
+// Your rolldown.config.ts
 import { defineConfig } from 'rolldown'
-import starter from 'unplugin-mtow/rolldown'
+import mtow from 'unplugin-mtow/rolldown'
 
 export default defineConfig({
-  plugins: [starter()],
+  plugins: [mtow()],
 })
 ```
 
@@ -104,13 +144,12 @@ export default defineConfig({
 <details>
 <summary>webpack</summary>
 
-In `webpack.config.js`:
-
 ```js
-import starter from 'unplugin-mtow/webpack'
+// Your webpack.config.js
+import mtow from 'unplugin-mtow/webpack'
 
 export default {
-  plugins: [starter()],
+  plugins: [mtow()],
 }
 ```
 
@@ -119,13 +158,12 @@ export default {
 <details>
 <summary>Rspack</summary>
 
-In `rspack.config.js`:
-
 ```js
-import starter from 'unplugin-mtow/rspack'
+// Your rspack.config.js
+import mtow from 'unplugin-mtow/rspack'
 
 export default {
-  plugins: [starter()],
+  plugins: [mtow()],
 }
 ```
 
@@ -134,14 +172,13 @@ export default {
 <details>
 <summary>Rsbuild</summary>
 
-In `rsbuild.config.ts`:
-
 ```ts
+// Your rsbuild.config.ts
 import { defineConfig } from '@rsbuild/core'
-import starter from 'unplugin-mtow/rsbuild'
+import mtow from 'unplugin-mtow/rsbuild'
 
 export default defineConfig({
-  plugins: [starter()],
+  plugins: [mtow()],
 })
 ```
 
@@ -150,12 +187,15 @@ export default defineConfig({
 <details>
 <summary>esbuild</summary>
 
-```js
+```ts
 import { build } from 'esbuild'
-import starter from 'unplugin-mtow/esbuild'
+import mtow from 'unplugin-mtow/esbuild'
 
 await build({
-  plugins: [starter()],
+  bundle: true,
+  entryPoints: ['./src/index.ts'],
+  outdir: './dist',
+  plugins: [mtow()],
 })
 ```
 
@@ -164,14 +204,13 @@ await build({
 <details>
 <summary>Farm</summary>
 
-In `farm.config.ts`:
-
 ```ts
+// Your farm.config.ts
 import { defineConfig } from '@farmfe/core'
-import starter from 'unplugin-mtow/farm'
+import mtow from 'unplugin-mtow/farm'
 
 export default defineConfig({
-  plugins: [starter()],
+  plugins: [mtow()],
 })
 ```
 
@@ -181,67 +220,104 @@ export default defineConfig({
 <summary>Bun</summary>
 
 ```ts
-import starter from 'unplugin-mtow/bun'
+import mtow from 'unplugin-mtow/bun'
 
 await Bun.build({
   entrypoints: ['./src/index.ts'],
   outdir: './dist',
-  plugins: [starter()],
+  plugins: [mtow()],
 })
 ```
 
 </details>
 
-<details>
-<summary>Astro</summary>
+## Usage
 
-Astro is not an [official unplugin target](https://unplugin.unjs.io/guide/), but it builds with Vite. The `/astro` entry point is an Astro integration that registers the Vite plugin. It supports Astro 4 through 7.
+Build your site. If it's within every limit, the plugin prints one line:
 
-In `astro.config.ts`:
-
-```ts
-import { defineConfig } from 'astro/config'
-import starter from 'unplugin-mtow/astro'
-
-export default defineConfig({
-  integrations: [starter()],
-})
+```txt
+Within all limits for Cloudflare Workers (Free): 1,202 files, 65.4 MiB in dist
 ```
 
-The plugin skips `.astro` files by default. To transform them as well, set `include`:
+If it's close to a limit, the plugin prints the full report as a warning. If it's over one, the plugin prints the report and fails the build, so a script like `vite build && wrangler deploy` stops before it uploads anything.
+
+The plugin doesn't check development servers or watch mode, except in esbuild, which doesn't tell plugins the difference.
+
+### Options
+
+| Option     | Type              | Default                | Description                                                                                                                              |
+| ---------- | ----------------- | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `provider` | `string`          | `'cloudflare-workers'` | Where you host the site. See mtow's [list of providers](https://github.com/kitschpatrol/mtow#limits).                                    |
+| `tier`     | `string`          | `'free'`               | Your plan with the provider. Every provider has a `free` one.                                                                            |
+| `warn`     | `number \| false` | `80`                   | Percentage of a limit to start warning at, or `false` for no warnings.                                                                   |
+| `strict`   | `boolean`         | `false`                | Fail the build on warnings too.                                                                                                          |
+| `folder`   | `string \| false` | Your build's output    | Folder to check, relative to your project's root, or `false` to only check `worker`. [Some frameworks](#frameworks) need this.           |
+| `worker`   | `string`          |                        | File or folder with bundled Cloudflare Worker code, relative to your project's root. [Usually found automatically](#cloudflare-workers). |
+
+These are the same options as mtow's [`checkLimits`](https://github.com/kitschpatrol/mtow#library-1) function. The plugin checks them when your build starts, so you don't have to wait for it to finish to find a mistake.
+
+### Examples
+
+Use the limits of a different provider and plan:
 
 ```ts
-starter({ include: [/\.astro$/v, /\.[cm]?[jt]sx?$/v] })
+mtow({ provider: 'netlify', tier: 'pro' })
 ```
 
-`astro add` does not support entry points below the package root, so add the integration to the config by hand.
+Start warning at half of each limit:
 
-</details>
+```ts
+mtow({ warn: 50 })
+```
 
-## Development notes
+Fail on warnings in CI, but not on your own computer:
 
-### Agent skills
+```ts
+mtow({ strict: process.env.CI !== undefined })
+```
 
-`pnpm install` links agent skills from `@kitschpatrol/shared-config` into
-`.agents/skills` and `.claude/skills`, as configured by the `permissions` and
-`skills` settings in `pnpm-workspace.yaml`. Both directories are ignored by Git.
+## Background
 
-### Benchmarks
+### Implementation notes
 
-Run `pnpm bench` to measure the example in `test/index.bench.ts`. Run
-`pnpm bench:baseline` to save or replace `test/benchmarks/baseline.json`;
-subsequent `pnpm bench` runs compare against it without overwriting it.
-Use a separate result file for each benchmark you add, and generate baselines
-in a consistent environment. Vitest 4 benchmark JSON files must be regenerated
-with Vitest 5.
+#### Which folder it checks
+
+The plugin checks the folder that your build tool writes the site to, whatever it's called. It ignores the output of server builds, since browsers don't load it. If there's a new `.cloudflare/output` folder, it checks that instead, since it's what Cloudflare deploys.
+
+It runs at the last point your build tool offers. Files that a script adds after the build don't count, so run the [mtow CLI](https://github.com/kitschpatrol/mtow#cli) at the end of the script instead.
+
+#### Frameworks
+
+SvelteKit 3 with Cloudflare's adapter, React Router 8, and TanStack Start work without any options. Others save the finished site to a folder that Vite doesn't know about, or after Vite is done:
+
+| Framework                           | What to do                                            |
+| ----------------------------------- | ----------------------------------------------------- |
+| SvelteKit 3 with the static adapter | Set `folder: 'build'`                                 |
+| SvelteKit 2                         | Run the mtow CLI instead: `vite build && mtow build`  |
+| React Router 7 with prerendering    | Set `folder: 'build/client'`                          |
+| VitePress                           | Run the mtow CLI instead: `mtow docs/.vitepress/dist` |
+
+In React Router 7, the plugin prints two results. Only the second one counts the prerendered pages.
+
+Use the Astro integration instead of adding the Vite plugin to your Astro configuration, because Vite is done before Astro saves any pages. The integration waits for the others to finish, even if it isn't last in the list.
+
+#### Cloudflare Workers
+
+The plugin finds your Worker's code if the build creates a `.cloudflare/output` folder. Version 2 of [Cloudflare's Vite plugin](https://developers.cloudflare.com/workers/vite-plugin/) and version 15 of Astro's Cloudflare adapter both do. The Nuxt module finds it in Nitro's output.
+
+Version 1 of the Vite plugin gives each Worker a folder of its own, so set `worker` to the one you want to check. If there's no site to go with it, set `folder` to `false` too:
+
+```ts
+mtow({ folder: false, worker: 'dist/my_worker' })
+```
+
+#### Dry runs
+
+`cf deploy --dry-run` and `wrangler deploy --dry-run` fail if a file is too large, but not if there are too many files, too many rules in `_headers` or `_redirects`, or too much code in the Worker. This plugin catches all of those. A dry run also validates your Worker's configuration, which this plugin doesn't look at, so there's a reason to use both.
 
 ## Maintainers
 
-_List maintainer(s) for a repository, along with one way of contacting them (e.g. GitHub link or email)._
-
-## Acknowledgments
-
-_State anyone or anything that significantly helped with the development of your project. State public contact hyper-links if applicable._
+[kitschpatrol](https://github.com/kitschpatrol)
 
 <!-- contributing -->
 

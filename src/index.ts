@@ -53,6 +53,8 @@ export const mtow: UnpluginInstance<Options | undefined, true> = createUnplugin(
 					// Throwing would hide the results of other configurations in the same build
 					const compilerError = new compiler.webpack.WebpackError(getMessage(error))
 					compilerError.name = name
+					// Early versions of Rspack 1 print it
+					delete compilerError.stack
 					compilation.errors.push(compilerError)
 				}
 			},

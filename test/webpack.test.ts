@@ -1,6 +1,8 @@
+import { rspack } from '@rspack/core'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import webpack from 'webpack'
+import rspackPlugin from '../src/rspack'
 import mtow from '../src/webpack'
 import { createProject, oversize, spyOnConsole } from './project'
 
@@ -39,5 +41,37 @@ describe('webpack', () => {
 		expect(errors.join('\n')).toContain("Can't resolve './missing.js'")
 		expect(messages.error).toHaveLength(1)
 		expect(messages.info).toEqual([expect.stringContaining(path.join(directory, 'dist/small'))])
+	})
+
+	it.for(['rspack', 'webpack'] as const)('should not check watch builds with %s', async (name) => {
+		const directory = await createProject({ 'dist/video.mp4': oversize })
+		const messages = spyOnConsole()
+
+		const config = {
+			context: directory,
+			entry: './main.js',
+			mode: 'production' as const,
+			output: { path: path.join(directory, 'dist') },
+		}
+		const compiler =
+			name === 'webpack'
+				? webpack({ ...config, plugins: [mtow()] })
+				: rspack({ ...config, plugins: [rspackPlugin()] })
+		const errorCount = await new Promise<number | undefined>((resolve) => {
+			compiler.watch(
+				{ poll: true },
+				(_error: unknown, stats?: { toJson: () => { errors?: unknown[] } }) => {
+					resolve(stats?.toJson().errors?.length)
+				},
+			)
+		})
+		await new Promise<void>((resolve) => {
+			compiler.close(() => {
+				resolve()
+			})
+		})
+
+		expect(errorCount).toBe(0)
+		expect(messages).toEqual({ error: [], info: [], warn: [] })
 	})
 })

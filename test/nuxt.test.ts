@@ -36,6 +36,7 @@ async function buildNuxt(
 		},
 		options: {
 			output: {
+				dir: path.join(directory, '.output'),
 				publicDir: path.join(directory, '.output/public'),
 				serverDir: path.join(directory, '.output/server'),
 			},
@@ -66,8 +67,20 @@ describe('nuxt', () => {
 		const directory = await createProject(output)
 		spyOnOutput()
 		await expect(buildNuxt(directory)).rejects.toThrow('65 MiB Worker')
+		await expect(buildNuxt(directory, { preset: 'cloudflare-module-legacy' })).rejects.toThrow(
+			'65 MiB Worker',
+		)
 		await expect(buildNuxt(directory, { preset: 'node-server' })).resolves.toBe(true)
 		await expect(buildNuxt(directory, { provider: 'netlify' })).resolves.toBe(true)
+	})
+
+	it('should check rules outside of the public folder on Cloudflare Pages', async () => {
+		const rules = Array.from({ length: 101 }, (_, i) => `/${i}\n  X-Test: 1\n`).join('')
+		const directory = await createProject({ '.output/_headers': rules, '.output/public/a.txt': 1 })
+		spyOnOutput()
+		await expect(
+			buildNuxt(directory, { preset: 'cloudflare-pages', provider: 'cloudflare-pages' }),
+		).rejects.toThrow('Over 1 limit for Cloudflare Pages')
 	})
 
 	it('should resolve options from the root of the project', async () => {

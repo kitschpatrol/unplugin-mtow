@@ -12,10 +12,17 @@ type RollupHooks = {
 		order: 'post'
 		sequential: true
 	}
-	renderStart: (
-		outputOptions: unknown,
-		inputOptions: RolldownInputOptions | RollupInputOptions,
-	) => void
+	generateBundle: {
+		handler: (outputOptions: unknown, bundle: unknown, isWrite: boolean) => void
+		order: 'post'
+	}
+	renderStart: {
+		handler: (
+			outputOptions: unknown,
+			inputOptions: RolldownInputOptions | RollupInputOptions,
+		) => void
+		order: 'pre'
+	}
 	writeBundle: {
 		handler: (outputOptions: { dir?: string | undefined; file?: string | undefined }) => void
 		order: 'post'
@@ -48,10 +55,20 @@ export function createRollupHooks(options: Options): RollupHooks {
 			order: 'post',
 			sequential: true,
 		},
-		renderStart(_outputOptions, inputOptions) {
-			// Only Rolldown has this option
-			root = 'cwd' in inputOptions ? path.resolve(inputOptions.cwd) : process.cwd()
-			isWriting = true
+		generateBundle: {
+			handler(_outputOptions, _bundle, isWrite) {
+				// Output that stays in memory is finished here
+				isWriting = isWrite
+			},
+			order: 'post',
+		},
+		renderStart: {
+			handler(_outputOptions, inputOptions) {
+				// Only Rolldown has this option
+				root = 'cwd' in inputOptions ? path.resolve(inputOptions.cwd) : process.cwd()
+				isWriting = true
+			},
+			order: 'pre',
 		},
 		writeBundle: {
 			handler({ dir, file }) {

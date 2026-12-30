@@ -11,7 +11,13 @@ import type { Options } from './core/options'
 import { checkBuild } from './core/check-build'
 
 const name = 'unplugin-mtow'
-const workerPresets = new Set(['cloudflare-durable', 'cloudflare-module'])
+const workerPresets = new Set([
+	'cloudflare-durable',
+	'cloudflare-module',
+	// Nitro uses this instead if the compatibility date is before 2024-09-19
+	'cloudflare-module-legacy',
+	'cloudflare-worker',
+])
 
 /**
  * Nuxt module
@@ -42,7 +48,10 @@ const nuxtModule: NuxtModule<Options> = defineNuxtModule<Options>({
 			nitro.hooks.hook('compiled', async () => {
 				const { output, preset, static: isStatic } = nitro.options
 				// Nuxt's own types for these are loose unless Nitro is installed too
-				const { publicDir, serverDir } = output as { publicDir: string; serverDir: string }
+				const { dir, publicDir, serverDir } = output as Record<
+					'dir' | 'publicDir' | 'serverDir',
+					string
+				>
 				const { provider = 'cloudflare-workers' } = options
 				const hasWorker =
 					provider === 'cloudflare-workers' &&
@@ -50,9 +59,16 @@ const nuxtModule: NuxtModule<Options> = defineNuxtModule<Options>({
 					preset !== undefined &&
 					workerPresets.has(preset)
 
+				// If there's a base URL, `_headers` and `_redirects` are outside of the public folder
+				const isPages = preset?.startsWith('cloudflare-pages') ?? false
+
 				await checkBuild(
 					{ ...options, worker: options.worker ?? (hasWorker ? serverDir : undefined) },
-					{ folders: [publicDir], logger: useLogger(name), root: nuxt.options.rootDir },
+					{
+						folders: [isPages ? dir : publicDir],
+						logger: useLogger(name),
+						root: nuxt.options.rootDir,
+					},
 				)
 			})
 		})

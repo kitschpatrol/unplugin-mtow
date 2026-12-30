@@ -2,6 +2,7 @@ import type { InlineConfig, Logger, Plugin, ViteBuilder } from 'vite'
 import type { PluginOption } from 'vite5'
 import fs from 'node:fs/promises'
 import path from 'node:path'
+import { setTimeout } from 'node:timers/promises'
 import { build, createBuilder } from 'vite'
 import { build as buildVite5 } from 'vite5'
 import { describe, expect, it, vi } from 'vitest'
@@ -14,6 +15,8 @@ const workerConfig = JSON.stringify({
 })
 
 const siteAndWorkerPattern = / 2 files, .*assets, \d+ B Worker$/v
+const clientAndWorkerPattern = / 2 files, .*client, .+ B Worker$/v
+const failurePattern = /^Over 1 limit for .* in .*dist$/v
 const workerPattern = / B Worker in .*dist$/v
 
 /** Collect what the plugin logs, without Vite's own messages. */
@@ -164,6 +167,28 @@ describe('vite', () => {
 		})
 	})
 
+	it('should wait for every environment before it checks a Worker', async () => {
+		const directory = await createProject()
+		const { customLogger, getMessages } = createViteLogger()
+
+		// This is what `vite build --app` does
+		const builder = await createBuilder({
+			builder: {},
+			configFile: false,
+			customLogger,
+			environments: environmentConfig.environments!,
+			plugins: [mtow({ folder: 'dist/client', worker: 'dist/server' })],
+			root: directory,
+		})
+		await builder.buildApp()
+
+		expect(getMessages()).toEqual({
+			error: [],
+			info: [expect.stringMatching(clientAndWorkerPattern)],
+			warn: [],
+		})
+	})
+
 	it("should ignore Cloudflare's build output from an earlier build", async () => {
 		const directory = await createProject({
 			[`${workerFolder}/assets/index.html`]: 1,
@@ -183,6 +208,42 @@ describe('vite', () => {
 		).rejects.toThrow(path.join(directory, 'dist'))
 	})
 
+	it("should ignore Cloudflare's build output from an earlier build with the same plugin", async () => {
+		const directory = await createProject()
+		const config = {
+			configFile: false,
+			customLogger: createViteLogger().customLogger,
+			plugins: [mtow()],
+			root: directory,
+		} satisfies InlineConfig
+
+		await writeFiles(directory, { [`${workerFolder}/assets/index.html`]: 1 })
+		const cloudflarePlugin: Plugin = {
+			name: 'cloudflare',
+			async writeBundle() {
+				await writeFiles(directory, { [`${workerFolder}/worker.config.json`]: workerConfig })
+			},
+		}
+		await build({ ...config, plugins: [...config.plugins, cloudflarePlugin] })
+		// File systems can round the time
+		await setTimeout(10)
+
+		await writeFiles(directory, { 'public/video.mp4': oversize })
+		await expect(build(config)).rejects.toThrow(path.join(directory, 'dist'))
+	})
+
+	it('should show the problem in Vite 7 and earlier, which only print the stack', async () => {
+		const directory = await createProject({ 'public/video.mp4': oversize })
+		await expect(
+			build({
+				configFile: false,
+				customLogger: createViteLogger().customLogger,
+				plugins: [mtow()],
+				root: directory,
+			}),
+		).rejects.toMatchObject({ stack: expect.stringMatching(failurePattern) as string })
+	})
+
 	it('should check a Worker without a site', async () => {
 		const directory = await createProject()
 		const { customLogger, getMessages } = createViteLogger()
@@ -198,6 +259,37 @@ describe('vite', () => {
 
 		await build({ ...config, plugins: [mtow({ worker: 'dist' })] })
 		expect(getMessages().info).toEqual([expect.stringMatching(workerPattern)])
+	})
+
+	it('should only report the original error if a later output fails', async () => {
+		const directory = await createProject({ 'public/video.mp4': oversize })
+		const { customLogger, getMessages } = createViteLogger()
+
+		await expect(
+			build({
+				build: {
+					rolldownOptions: {
+						output: [{ dir: path.join(directory, 'dist') }, { dir: 'other', format: 'cjs' }],
+					},
+				},
+				configFile: false,
+				customLogger,
+				plugins: [
+					{
+						name: 'broken',
+						renderChunk(_code, _chunk, { format }) {
+							if (format === 'cjs') {
+								throw new Error('Original problem')
+							}
+						},
+					},
+					mtow(),
+				],
+				root: directory,
+			}),
+		).rejects.toThrow('Original problem')
+		expect(getMessages().info).toEqual([])
+		expect(getMessages().error.join('\n')).not.toContain('limit')
 	})
 
 	it('should only report the original error if the build fails', async () => {
@@ -229,7 +321,8 @@ describe('vite', () => {
 		const { customLogger, getMessages } = createViteLogger()
 
 		const watcher = await build({
-			build: { watch: {} },
+			// @ts-expect-error - Vite only turns on polling with this, but its types leave it out
+			build: { watch: { chokidar: { usePolling: true } } },
 			configFile: false,
 			customLogger,
 			plugins: [mtow()],
@@ -250,7 +343,7 @@ describe('vite', () => {
 		})
 		await watcher.close()
 
-		expect(codes.at(-1)).toBe('END')
+		expect(codes).toContain('BUNDLE_END')
 		expect(getMessages()).toEqual({ error: [], info: [], warn: [] })
 	})
 

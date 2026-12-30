@@ -1,5 +1,5 @@
 import path from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import { checkBuild } from '../src/core/check-build'
 import { almostOversize, createLogger, createProject, oversize } from './project'
 
@@ -84,13 +84,6 @@ describe('checkBuild', () => {
 		).rejects.toThrow(path.join(root, 'other'))
 	})
 
-	it('should not treat an empty folder option as the root', async () => {
-		const root = await createProject()
-		await expect(
-			checkBuild({ folder: '' }, { folders: [], logger: createLogger(), root }),
-		).rejects.toThrow('The path of the build folder is empty')
-	})
-
 	it('should check a Worker with or without a site', async () => {
 		const root = await createProject({
 			'dist/index.html': 1024,
@@ -108,6 +101,20 @@ describe('checkBuild', () => {
 			`${prefix} 2 KiB Worker in ${path.join(root, 'out')}`,
 			`${prefix} 2 KiB Worker in ${path.join(root, 'out')}`,
 		])
+	})
+
+	it('should keep the result out of standard output by default', async () => {
+		const root = await createProject({ 'dist/index.html': 1 })
+		const info = vi.spyOn(console, 'info').mockReturnValue()
+		const error = vi.spyOn(console, 'error').mockReturnValue()
+		onTestFinished(() => {
+			vi.restoreAllMocks()
+		})
+
+		await checkBuild({}, { folders: [path.join(root, 'dist')] })
+
+		expect(info).not.toHaveBeenCalled()
+		expect(error).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('Within all limits'))
 	})
 
 	it('should do nothing if the build has no site', async () => {

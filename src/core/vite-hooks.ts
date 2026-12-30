@@ -47,44 +47,65 @@ export function createViteHooks(options: Options): Record<'check' | 'start', Par
 	}
 
 	let config: ResolvedConfig
-	let startTime: number | undefined
+	let startTime = 0
 	let isBuildingApp = false
+	let lastEnvironment: string | undefined
 	let outputs: Output[] = []
+	const unfinishedEnvironments = new Set<string | undefined>()
 
 	async function check(): Promise<void> {
 		// Frameworks can copy files here without Vite. Older output is from another build.
 		const cloudflareOutput = path.join(config.root, cloudflareFolder)
 		const hasCloudflareOutput = await isNewerThan(
 			path.join(cloudflareOutput, workerConfigFile),
-			startTime ?? 0,
+			startTime,
 		)
 		const siteFolders = outputs.filter(({ isSite }) => isSite).map(({ folder }) => folder)
 
 		outputs = []
-		await checkBuild(options, {
-			folders: hasCloudflareOutput ? [cloudflareOutput] : siteFolders,
-			logger: config.logger,
-			root: config.root,
-		})
+		try {
+			await checkBuild(options, {
+				folders: hasCloudflareOutput ? [cloudflareOutput] : siteFolders,
+				logger: config.logger,
+				root: config.root,
+			})
+		} catch (error) {
+			if (error instanceof Error) {
+				// Vite 7 and earlier only print the stack
+				error.stack = error.message
+			}
+
+			throw error
+		}
 	}
 
 	return {
 		check: {
 			apply: 'build',
 			buildApp: {
-				async handler() {
+				async handler({ environments }) {
 					isBuildingApp = false
 					if (outputs.length > 0) {
 						await check()
+					} else {
+						// Vite builds all of them in this order after the hooks
+						lastEnvironment = Object.keys(environments).at(-1)
 					}
 				},
 				order: 'post',
 			},
 			closeBundle: {
 				async handler() {
-					// Also runs after failed builds, which don't have any output
 					const environment = getEnvironment(this)?.name
-					if (!isBuildingApp && outputs.some((output) => output.environment === environment)) {
+					if (unfinishedEnvironments.delete(environment)) {
+						// The build failed, and an earlier output would hide the error
+						outputs = outputs.filter((output) => output.environment !== environment)
+						return
+					}
+
+					const isLast = lastEnvironment === undefined || environment === lastEnvironment
+					const hasOutput = outputs.some((output) => output.environment === environment)
+					if (!isBuildingApp && isLast && hasOutput) {
 						await check()
 					}
 				},
@@ -94,16 +115,24 @@ export function createViteHooks(options: Options): Record<'check' | 'start', Par
 			},
 			configResolved(resolvedConfig) {
 				config = resolvedConfig
-				startTime ??= Date.now()
+				startTime = Date.now()
+				lastEnvironment = undefined
+			},
+			renderStart: {
+				handler() {
+					unfinishedEnvironments.add(getEnvironment(this)?.name)
+				},
+				order: 'pre',
 			},
 			sharedDuringBuild: true,
 			writeBundle: {
 				handler({ dir, file }) {
+					const environment = getEnvironment(this)
+					unfinishedEnvironments.delete(environment?.name)
 					if (this.meta.watchMode) {
 						return
 					}
 
-					const environment = getEnvironment(this)
 					const folder = dir ?? (file === undefined ? config.build.outDir : path.dirname(file))
 					outputs.push({
 						environment: environment?.name,

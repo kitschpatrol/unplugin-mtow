@@ -60,7 +60,9 @@ export function spyOnConsole() {
 	const logger = createLogger()
 	for (const level of ['error', 'info', 'warn'] as const) {
 		vi.spyOn(console, level).mockImplementation((message: unknown) => {
-			logger[level](String(message))
+			// Without a logger, passing results go to standard error too
+			const isPassing = String(message).startsWith('Within all limits')
+			logger[isPassing ? 'info' : level](String(message))
 		})
 	}
 

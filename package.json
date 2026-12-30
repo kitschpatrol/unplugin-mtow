@@ -78,7 +78,6 @@
 		"test": "vitest run"
 	},
 	"dependencies": {
-		"@types/node": "~24.13.6",
 		"mtow": "link:../mtow",
 		"unplugin": "^3.8.0"
 	},
@@ -90,6 +89,7 @@
 		"@nuxt/schema": "^4.7.1",
 		"@rsbuild/core": "^2.3.10",
 		"@rspack/core": "^2.3.7",
+		"@types/node": "~24.13.6",
 		"@vitest/browser-playwright": "^5.1.2",
 		"astro": "^7.5.4",
 		"bumpp": "^12.3.0",
@@ -112,7 +112,7 @@
 		"@rsbuild/core": "^1.0.1 || ^2",
 		"@rspack/core": "^1 || ^2",
 		"astro": "^4 || ^5 || ^6 || ^7",
-		"esbuild": "*",
+		"esbuild": ">=0.17",
 		"rolldown": "^1",
 		"rollup": "^4.1 || ^5",
 		"vite": ">=3",

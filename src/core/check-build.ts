@@ -52,17 +52,19 @@ function logReport(report: Report, logger: Logger): void {
  */
 export async function checkBuild(
 	options: Options,
-	{ folders, logger = console, root = process.cwd() }: Build,
+	{
+		folders,
+		// Bundlers can print their own result to standard output, like `webpack --json`
+		logger = { ...console, info: console.error },
+		root = process.cwd(),
+	}: Build,
 ): Promise<void> {
-	// An empty path would resolve to the root, so leave it for mtow to reject
-	const resolve = (target: string): string => (target === '' ? target : path.resolve(root, target))
-
 	const reports = await Promise.all(
 		getTargets(options, folders).map(async (folder) =>
 			checkLimits({
 				...options,
-				folder: typeof folder === 'string' ? resolve(folder) : folder,
-				worker: options.worker === undefined ? undefined : resolve(options.worker),
+				folder: typeof folder === 'string' ? path.resolve(root, folder) : folder,
+				worker: options.worker === undefined ? undefined : path.resolve(root, options.worker),
 			}),
 		),
 	)
@@ -79,5 +81,7 @@ export async function checkBuild(
 	const error = new Error(failures.map((report) => formatSummary(report)).join('\n'))
 	// Build tools print the stack, which only leads to their own code
 	delete error.stack
+	// Bun prints the source code at this location instead
+	Reflect.deleteProperty(error, 'sourceURL')
 	throw error
 }

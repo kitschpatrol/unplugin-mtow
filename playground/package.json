@@ -5,12 +5,13 @@
 	"type": "module",
 	"scripts": {
 		"build": "vite build",
-		"dev": "nodemon -w '../src/**/*.ts' -e .ts -x vite"
+		"dev": "nodemon -w '../src/**/*.ts' -e .ts -x 'vite build'"
 	},
 	"devDependencies": {
 		"nodemon": "^3.1.14",
-		"vite": "^8.4.6",
-		"vite-plugin-inspect": "^12.1.0",
-		"vite-plugin-mkcert": "~2.1.0"
+		"vite": "^8.4.6"
+	},
+	"engines": {
+		"node": ">=24.16.0"
 	}
 }

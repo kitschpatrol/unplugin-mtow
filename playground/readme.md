@@ -10,6 +10,12 @@
 
 <!-- /short-description -->
 
-Run `pnpm dev` from this directory to start the Vite playground. The plugin
-replaces `__UNPLUGIN__` in `main.ts` with a greeting, which appears on the page.
-Changes to the plugin source restart the development server.
+Run `pnpm dev` from this directory to build the page and check it. The warning
+threshold is low enough that the report always has warnings. Changes to the
+plugin source build the page again.
+
+To see a failure, add a file larger than 25 MiB to the `public` folder:
+
+```sh
+mkdir -p public && truncate -s 26M public/large.bin
+```

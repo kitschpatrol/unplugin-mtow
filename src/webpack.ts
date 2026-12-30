@@ -4,7 +4,7 @@
  * @module
  */
 
-import { starter } from './index'
+import { mtow } from './index'
 
 // @case-police-ignore webpack
 
@@ -14,13 +14,13 @@ import { starter } from './index'
  * @example
  * 	;```js
  * 	// webpack.config.js
- * 	import starter from 'unplugin-mtow/webpack'
+ * 	import mtow from 'unplugin-mtow/webpack'
  *
  * 	export default {
- * 	  plugins: [starter()],
+ * 	  plugins: [mtow()],
  * 	}
  * 	```
  */
-const { webpack } = starter
+const { webpack } = mtow
 export default webpack
 export { webpack as 'module.exports' }

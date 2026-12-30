@@ -4,7 +4,7 @@
  * @module
  */
 
-import { starter } from './index'
+import { mtow } from './index'
 
 /**
  * Rsbuild plugin
@@ -13,13 +13,13 @@ import { starter } from './index'
  * 	;```ts
  * 	// rsbuild.config.ts
  * 	import { defineConfig } from '@rsbuild/core'
- * 	import starter from 'unplugin-mtow/rsbuild'
+ * 	import mtow from 'unplugin-mtow/rsbuild'
  *
  * 	export default defineConfig({
- * 	  plugins: [starter()],
+ * 	  plugins: [mtow()],
  * 	})
  * 	```
  */
-const { rsbuild } = starter
+const { rsbuild } = mtow
 export default rsbuild
 export { rsbuild as 'module.exports' }

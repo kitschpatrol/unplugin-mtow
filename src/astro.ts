@@ -1,8 +1,7 @@
 /**
  * This entry file is for Astro integration.
  *
- * Astro is not an official unplugin target, so there is no `starter.astro`.
- * Astro builds with Vite, and this integration registers the Vite plugin.
+ * Astro is not an official unplugin target, so there is no `mtow.astro`.
  *
  * The package omits the `astro-integration` keyword because `astro add` imports
  * integrations from the package root, not from `/astro`.
@@ -11,58 +10,71 @@
  */
 
 import type { AstroIntegration } from 'astro'
+import { validateOptions } from 'mtow'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import type { Options } from './core/options'
-import { starter } from './index'
+import { checkBuild } from './core/check-build'
+
+const name = 'unplugin-mtow'
+const cloudflareOutput = path.join(path.sep, '.cloudflare', 'output')
+
+/**
+ * Get the folder to check from the one Astro passes to `astro:build:done`.
+ *
+ * In Cloudflare's build output, Astro's folder leaves out the Worker. If the
+ * site has a base path, it leaves out `_headers` and `_redirects` too.
+ */
+function getSiteFolder(directory: URL): string {
+	const folder = path.resolve(fileURLToPath(directory))
+	const index = folder.lastIndexOf(cloudflareOutput + path.sep)
+	return index === -1 ? folder : folder.slice(0, index + cloudflareOutput.length)
+}
+
+function createCheckIntegration(options: Options): AstroIntegration {
+	let root: string | undefined
+
+	return {
+		hooks: {
+			async 'astro:build:done'({ dir, logger }) {
+				await checkBuild(options, { folders: [getSiteFolder(dir)], logger, root })
+			},
+			'astro:config:done'({ config }) {
+				root = fileURLToPath(config.root)
+			},
+		},
+		name,
+	}
+}
 
 /**
  * Astro integration
- *
- * The default `include` option skips `.astro` files. If you add them, the
- * default `enforce: 'pre'` passes the plugin their source before Astro compiles
- * it.
  *
  * @example
  * 	;```ts
  * 	// astro.config.ts
  * 	import { defineConfig } from 'astro/config'
- * 	import starter from 'unplugin-mtow/astro'
+ * 	import mtow from 'unplugin-mtow/astro'
  *
  * 	export default defineConfig({
- * 	  integrations: [starter()],
+ * 	  integrations: [mtow()],
  * 	})
  * 	```
  */
-export default function astro(options?: Options): AstroIntegration {
+export default function astro(options: Options = {}): AstroIntegration {
+	// Find mistakes now instead of at the end of the build
+	validateOptions(options)
+
 	return {
 		hooks: {
-			'astro:config:setup'({ updateConfig }) {
-				updateConfig({ vite: { plugins: [starter.vite(options)] } })
+			'astro:config:setup'({ command, updateConfig }) {
+				if (command === 'build') {
+					// Astro adds this to the end of the list, so other integrations finish their files first
+					updateConfig({ integrations: [createCheckIntegration(options)] })
+				}
 			},
-
-			// Other available hooks, in the order they run. Uncomment as needed.
-			// https://docs.astro.build/en/reference/integrations-reference/
-
-			// All commands
-			// 'astro:route:setup'({ logger, route }) {},
-			// 'astro:routes:resolved'({ logger, routes }) {},
-			// 'astro:config:done'({ buildOutput, config, injectTypes, logger, setAdapter }) {},
-
-			// Development server
-			// 'astro:server:setup'({ logger, refreshContent, server, toolbar }) {},
-			// 'astro:server:start'({ address, logger }) {},
-			// 'astro:server:done'({ logger }) {},
-
-			// Production build
-			// 'astro:build:start'({ logger, setPrerenderer }) {},
-			// 'astro:build:setup'({ logger, pages, target, updateConfig, vite }) {},
-			// 'astro:build:ssr'({ logger, manifest, middlewareEntryPoint }) {},
-			// 'astro:build:generated'({ dir, logger, routeToHeaders }) {},
-			// 'astro:build:done'({ assets, collections, dir, logger, pages }) {},
-
-			// Requires `experimental.collectionMetadata`, runs before the server or build starts
-			// 'astro:collections:resolved'({ collections, logger }) {},
 		},
-		name: 'unplugin-mtow',
+		name,
 	}
 }
 

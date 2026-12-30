@@ -4,7 +4,7 @@
  * @module
  */
 
-import { starter } from './index'
+import { mtow } from './index'
 
 /**
  * Rspack plugin
@@ -12,13 +12,13 @@ import { starter } from './index'
  * @example
  * 	;```js
  * 	// rspack.config.js
- * 	import starter from 'unplugin-mtow/rspack'
+ * 	import mtow from 'unplugin-mtow/rspack'
  *
  * 	export default {
- * 	  plugins: [starter()],
+ * 	  plugins: [mtow()],
  * 	}
  * 	```
  */
-const { rspack } = starter
+const { rspack } = mtow
 export default rspack
 export { rspack as 'module.exports' }

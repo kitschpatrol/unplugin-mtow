@@ -4,7 +4,7 @@
  * @module
  */
 
-import { starter } from './index'
+import { mtow } from './index'
 
 /**
  * Vite plugin
@@ -12,13 +12,13 @@ import { starter } from './index'
  * @example
  * 	;```ts
  * 	// vite.config.ts
- * 	import starter from 'unplugin-mtow/vite'
+ * 	import mtow from 'unplugin-mtow/vite'
  *
  * 	export default defineConfig({
- * 	  plugins: [starter()],
+ * 	  plugins: [mtow()],
  * 	})
  * 	```
  */
-const { vite } = starter
+const { vite } = mtow
 export default vite
 export { vite as 'module.exports' }

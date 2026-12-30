@@ -4,7 +4,7 @@
  * @module
  */
 
-import { starter } from './index'
+import { mtow } from './index'
 
 // @case-police-ignore esbuild
 
@@ -14,11 +14,11 @@ import { starter } from './index'
  * @example
  * 	;```ts
  * 	import { build } from 'esbuild'
- * 	import starter from 'unplugin-mtow/esbuild'
+ * 	import mtow from 'unplugin-mtow/esbuild'
  *
- * 	build({ plugins: [starter()] })
+ * 	build({ plugins: [mtow()] })
  * 	```
  */
-const { esbuild } = starter
+const { esbuild } = mtow
 export default esbuild
 export { esbuild as 'module.exports' }

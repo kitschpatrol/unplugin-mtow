@@ -1,30 +1,17 @@
-import type { FilterPattern } from 'unplugin'
+import type { CheckOptions } from 'mtow'
 
-/**
- * @public
- */
-export type Options = {
-	enforce?: 'post' | 'pre' | undefined
-	exclude?: FilterPattern
-	include?: FilterPattern
-}
-
-type Overwrite<T, U> = Pick<T, Exclude<keyof T, keyof U>> & U
-
-/**
- * @public
- */
-export type OptionsResolved = Overwrite<Required<Options>, Pick<Options, 'enforce'>>
-
-const NODE_MODULES_REGEX = /node_modules/v
-const CODE_EXTENSIONS_REGEX = /\.[cm]?[jt]sx?$/v
-/**
- * Resolve and normalize user options.
- */
-export function resolveOptions(options: Options): OptionsResolved {
-	return {
-		enforce: 'enforce' in options ? options.enforce : 'pre',
-		exclude: options.exclude ?? [NODE_MODULES_REGEX],
-		include: options.include ?? [CODE_EXTENSIONS_REGEX],
-	}
+/** Accepts every option of mtow's `checkLimits`. */
+export type Options = Omit<CheckOptions, 'folder' | 'worker'> & {
+	/**
+	 * Folder to check, relative to your project's root. False only checks
+	 * `worker`.
+	 *
+	 * Defaults to the folder your build tool wrote the site to.
+	 */
+	folder?: CheckOptions['folder']
+	/**
+	 * File or folder with bundled Worker code, relative to your project's root.
+	 * Only needed if it isn't in `.cloudflare/output`.
+	 */
+	worker?: CheckOptions['worker']
 }

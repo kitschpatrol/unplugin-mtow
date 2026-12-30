@@ -1,36 +1,103 @@
+import type { AstroUserConfig } from 'astro'
 import { build } from 'astro'
-import fs from 'node:fs/promises'
-import os from 'node:os'
 import path from 'node:path'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import starter from '../src/astro'
+import { describe, expect, it, vi } from 'vitest'
+import type { Options } from '../src/index'
+import mtow from '../src/astro'
+import { createProject, oversize, spyOnOutput, writeFiles } from './project'
 
-const fixtureDirectory = path.resolve(import.meta.dirname, 'fixtures/astro')
+const workerFolder = '.cloudflare/output/v1/workers/default'
+
+/** Build the site with the integration first in the list. */
+async function buildSite(
+	directory: string,
+	{ integrations = [], options, ...config }: AstroUserConfig & { options?: Options } = {},
+): Promise<void> {
+	await build({
+		configFile: false,
+		integrations: [mtow(options), ...integrations],
+		root: directory,
+		...config,
+	})
+}
 
 describe('astro', () => {
-	let siteDirectory = ''
+	it('should check a site without client JavaScript', async () => {
+		const directory = await createProject()
+		const getOutput = spyOnOutput()
 
-	beforeEach(async () => {
-		// Astro writes generated files into the site root, so build a copy. Vite
-		// needs the real path, and the macOS temp directory is a symlink.
-		const temporaryDirectory = await fs.realpath(os.tmpdir())
-		siteDirectory = await fs.mkdtemp(path.join(temporaryDirectory, 'astro-test-'))
-		await fs.cp(fixtureDirectory, siteDirectory, { recursive: true })
+		await buildSite(directory)
+
+		expect(getOutput()).toContain(
+			`[unplugin-mtow] Within all limits for Cloudflare Workers (Free): 1 file, 5 B in ${path.join(directory, 'dist')}\n`,
+		)
 	})
 
-	afterEach(async () => {
-		await fs.rm(siteDirectory, { force: true, recursive: true })
+	it('should count files that other integrations add, even if they are listed later', async () => {
+		const directory = await createProject()
+		const getOutput = spyOnOutput()
+
+		await expect(
+			buildSite(directory, {
+				integrations: [
+					{
+						hooks: {
+							async 'astro:build:done'() {
+								await writeFiles(directory, { 'dist/video.mp4': oversize })
+							},
+						},
+						name: 'late',
+					},
+				],
+			}),
+		).rejects.toThrow('Over 1 limit for Cloudflare Workers (Free)')
+		expect(getOutput()).toContain('26 MiB  video.mp4')
 	})
 
-	it('should run the plugin in a site build', { timeout: 60_000 }, async () => {
-		await build({
-			configFile: false,
-			integrations: [starter()],
-			logLevel: 'silent',
-			root: siteDirectory,
-		})
+	it("should check all of Cloudflare's build output if the site has a base path", async () => {
+		const directory = await createProject()
+		const getOutput = spyOnOutput()
 
-		const message = await fs.readFile(path.join(siteDirectory, 'dist/message.txt'), 'utf8')
-		expect(message).toContain('Hello from')
+		await expect(
+			buildSite(directory, {
+				base: '/docs',
+				integrations: [
+					{
+						hooks: {
+							// Astro's Cloudflare adapter saves these outside of the base path
+							async 'astro:build:done'() {
+								await writeFiles(directory, {
+									[`${workerFolder}/assets/_redirects`]: '/a /b\n'.repeat(2001),
+									[`${workerFolder}/bundle/index.js`]: 1024,
+									[`${workerFolder}/worker.config.json`]: JSON.stringify({
+										manifest: { mainModule: 'index.js', modules: {}, type: 'partial' },
+									}),
+								})
+							},
+						},
+						name: 'cloudflare',
+					},
+				],
+				outDir: `./${workerFolder}/assets/docs`,
+			}),
+		).rejects.toThrow('1 KiB Worker')
+		expect(getOutput()).toContain('First rule over the limit: _redirects:2001')
+	})
+
+	it('should resolve options from the root of the project', async () => {
+		const directory = await createProject({ 'other/video.mp4': oversize })
+		spyOnOutput()
+		await expect(buildSite(directory, { options: { folder: 'other' } })).rejects.toThrow(
+			path.join(directory, 'other'),
+		)
+	})
+
+	it('should not add the check to development servers', () => {
+		const updateConfig = vi.fn<(config: unknown) => never>()
+		const setup = mtow().hooks['astro:config:setup'] as (context: unknown) => void
+		setup({ command: 'dev', updateConfig })
+		expect(updateConfig).not.toHaveBeenCalled()
+		setup({ command: 'build', updateConfig })
+		expect(updateConfig).toHaveBeenCalledTimes(1)
 	})
 })

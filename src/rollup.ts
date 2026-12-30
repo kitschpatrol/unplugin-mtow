@@ -4,7 +4,7 @@
  * @module
  */
 
-import { starter } from './index'
+import { mtow } from './index'
 
 /**
  * Rollup plugin
@@ -12,13 +12,13 @@ import { starter } from './index'
  * @example
  * 	;```ts
  * 	// rollup.config.js
- * 	import starter from 'unplugin-mtow/rollup'
+ * 	import mtow from 'unplugin-mtow/rollup'
  *
  * 	export default {
- * 	  plugins: [starter()],
+ * 	  plugins: [mtow()],
  * 	}
  * 	```
  */
-const { rollup } = starter
+const { rollup } = mtow
 export default rollup
 export { rollup as 'module.exports' }

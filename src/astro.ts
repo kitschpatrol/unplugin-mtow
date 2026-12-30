@@ -10,7 +10,7 @@
  */
 
 import type { AstroIntegration } from 'astro'
-import { validateOptions } from 'mtow'
+import { validateOptions } from '@kitschpatrol/mtow'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { Options } from './core/options'

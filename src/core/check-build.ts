@@ -1,5 +1,5 @@
-import type { CheckOptions, Report } from 'mtow'
-import { checkLimits, formatReport, formatSummary } from 'mtow'
+import type { CheckOptions, Report } from '@kitschpatrol/mtow'
+import { checkLimits, formatReport, formatSummary } from '@kitschpatrol/mtow'
 import path from 'node:path'
 import type { Options } from './options'
 

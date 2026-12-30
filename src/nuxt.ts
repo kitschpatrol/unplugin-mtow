@@ -5,8 +5,8 @@
  */
 
 import type { NuxtModule } from '@nuxt/schema'
+import { validateOptions } from '@kitschpatrol/mtow'
 import { defineNuxtModule, useLogger } from '@nuxt/kit'
-import { validateOptions } from 'mtow'
 import type { Options } from './core/options'
 import { checkBuild } from './core/check-build'
 

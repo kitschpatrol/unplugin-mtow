@@ -305,7 +305,7 @@ SvelteKit 3 with Cloudflare's adapter, React Router 8, and TanStack Start work w
 | React Router 7 with prerendering      | Set `folder: 'build/client'`                                          |
 | VitePress                             | Run the mtow CLI instead: `mtow docs/.vitepress/dist`                 |
 
-The CLI is in a separate package, so install `mtow` too if you need it.
+The CLI is in a separate package, so install `@kitschpatrol/mtow` too if you need it.
 
 With `folder` set, React Router 7 prints two results, and only the second one counts the prerendered pages.
 

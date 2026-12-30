@@ -197,9 +197,9 @@ importers:
 
   .:
     dependencies:
-      mtow:
-        specifier: link:../mtow
-        version: link:../mtow
+      '@kitschpatrol/mtow':
+        specifier: ^1.0.0
+        version: 1.0.0
       unplugin:
         specifier: ^3.8.0
         version: 3.8.0(@farmfe/core@2.0.2(supports-color@9.4.0))(@rsbuild/core@2.3.10(core-js@3.52.0))(@rspack/core@2.3.7(@swc/helpers@0.5.24))(esbuild@0.28.2)(rolldown@1.6.0)(rollup@5.2.1)(vite@8.4.6(@types/node@24.13.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(webpack@5.114.5(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6(@types/node@24.13.6))(svgo@4.1.0))
@@ -1713,6 +1713,11 @@ packages:
 
   '@kitschpatrol/mdat-config@8.16.0':
     resolution: {integrity: sha512-bXcUxYyLttC2+sGMI39LPJT3T6SWFbZpMPen0tZAoTKQpY2ifU9r9XfZPUkyXSqAOZpe4YfRUIuDe7ePSMoYGA==}
+    engines: {node: ^24.16.0 || >=26.3.0}
+    hasBin: true
+
+  '@kitschpatrol/mtow@1.0.0':
+    resolution: {integrity: sha512-aA7nRKJlI8wwXujI+p8ZP8YiR+XeOnFPK8ryPh8jHlbT+SfqbpPxFrBDhNiI/K44ACqo3p4Cw4HQaJS1qK8A0A==}
     engines: {node: ^24.16.0 || >=26.3.0}
     hasBin: true
 
@@ -3307,6 +3312,9 @@ packages:
   '@types/node@20.19.43':
     resolution: {integrity: sha512-6oYBAi5ikg4Pl+kGsoYtawUMBT2zZMCvPNF7pVLnHZfd1zf38DRiWn/gT01RYCdUqkv7Fhr+C9ot4/tb+2sVvA==}
 
+  '@types/node@22.12.0':
+    resolution: {integrity: sha512-Fll2FZ1riMjNmlmJOdAyY5pUbkftXslB5DgEzlIuNaiWhXd00FhWxVC/r4yV/4wBb9JfImTu+jiSvXTkJ7F/gA==}
+
   '@types/node@24.13.6':
     resolution: {integrity: sha512-SGrw/h3KPFshy3OE6ZL53LMBG5vGQQ8/gIpiqz/kRZhPJ7HgwCEs8LBuNtWLa8dvGZVpSF7+Bf+c11HUrCb/yg==}
 
@@ -4896,6 +4904,9 @@ packages:
   fast-uri@3.1.9:
     resolution: {integrity: sha512-hS/0Wt3Ya043oKXs0sIxrMpKQITXhMLIrVAKKXi4gozGC9v7YRWVnXIZzjNPTO02M9BdxLCWqK1yRXgNziVyJQ==}
 
+  fast-wrap-ansi@0.2.2:
+    resolution: {integrity: sha512-7F2Fl+TjRSenLqlU3UjSH0iyqopqoZIu7eZVpEirP2g1GtWa2G/ecEmBdgz31+Mxr+ELclgg6sokpSFIQiZ02Q==}
+
   fast-wrap-ansi@0.2.4:
     resolution: {integrity: sha512-JOeD2reFcbgF7Qz7OXH6wZ+BQUGGJYvMBjYl6wGJHhAe2sLahOawXXMYdoV37pGZnjp/RY5d5XFijOgO20CWMw==}
 
@@ -5096,8 +5107,8 @@ packages:
     resolution: {integrity: sha512-b/6Wnp44YaDWEjgsUduPeOq2X/1/ZvhRpSOwKI5+QpCtLKGpCydMXuQDcmiqFOVosTOoI+g7vXwZrmpz9bU9Lw==}
     engines: {node: 18 || 20 || >=22}
 
-  glob@15.0.19:
-    resolution: {integrity: sha512-klfcn3NaIa3/5dgz/1N6tNPZM9MmJEM0i/zTgX1LELogMMDRN8vbWdeuJ8Z6kg2wrQHZ93nTOwvkTqciLPfuPw==}
+  glob@15.0.20:
+    resolution: {integrity: sha512-zbhDoU5polLwHCs+HMtGxj9JmcOtIu/hZu1nJ2l5HPpG/63m5/RN+hxbbrkQ482YYTgcOLiU0XL8tTuHACVrzQ==}
     engines: {node: 20 || >=22}
 
   global-directory@5.0.0:
@@ -5588,8 +5599,8 @@ packages:
   json-schema-traverse@0.4.1:
     resolution: {integrity: sha512-xbbCH5dCYU5T8LcEhhuh7HJ88HXuW3qsI3Y0zOZFKfZEHcpWiHU/Jxzk629Brsab/mMiHQti9wMP+845RPe3Vg==}
 
-  json-schema-traverse@1.0.0:
-    resolution: {integrity: sha512-NM8/P9n3XjXhIZn1lLhkFaACTOURQXjWhV4BA/RnOv8xvgqtqpAX9IO4mRQxSx1Rlo4tqzeqb0sOlruaOy3dug==}
+  json-schema-traverse@1.1.0:
+    resolution: {integrity: sha512-//F+WGC8uFp9ueYWUKQhHohF6O7Gud7No1BI/o8OsZ/i/m3AshiQbfgyz3tsTrdpATdM9o8/ngzoK2OmGRGeWw==}
 
   json-stable-stringify-without-jsonify@1.0.1:
     resolution: {integrity: sha512-Bdboy+l7tA3OGW6FjyFHWkP5LuByj1Tk33Ljyq0axyzdk9//JSi2u3fP1QSmd1KNwq6VOKYGlAu87CisVir6Pw==}
@@ -5762,6 +5773,15 @@ packages:
   lognow@0.8.10:
     resolution: {integrity: sha512-MFYASEwaTgEqhVFPn67m5mMYQutSlWGykYYi5L3QeMdcur8r/j02I6cocrp1U8t+CBsauY80lfFauWXp/L6f3w==}
     engines: {node: ^20.19.0 || ^22.0.0 || ^24.0.0 || >=26.0.0}
+    peerDependencies:
+      electron: '>=39.8.10'
+    peerDependenciesMeta:
+      electron:
+        optional: true
+
+  lognow@0.9.1:
+    resolution: {integrity: sha512-2rbq7439uA02qsyPyTG/gLzs25tASSq7dAyVC2CebqJNqXJOIyfgWENiV6JYWuSU4EPtyq4HSEw5oaOhUqnrQw==}
+    engines: {node: ^22.12.0 || ^24.0.0 || >=26.0.0}
     peerDependencies:
       electron: '>=39.8.10'
     peerDependenciesMeta:
@@ -6025,8 +6045,8 @@ packages:
     resolution: {integrity: sha512-vqiC06CuhBTUdZH+RYl8sFrL096vA45Ok5ISO6sE/Mr1jRbGH4Csnhi8f3wKVl7x8mO4Au7Ir9D3Oyv1VYMFJw==}
     engines: {node: '>=12'}
 
-  minimatch@11.0.30:
-    resolution: {integrity: sha512-7jF/p7FDA/FuNluiP75H1ZBHTpJLQNAVOv4GLorK2Dua+jONERuMawbEJ3Za5UHmK4RxIe4Nth/44zpMQDD+uw==}
+  minimatch@11.0.31:
+    resolution: {integrity: sha512-0VVQGntbs5RFfnaw6ANgBB/l2Vxwxah4TK+yhXnTkpSpnQiBksd+msHqiZj3qhn3iTwZpFWTXZPfnOQCMTtcfA==}
     engines: {node: 20 || >=22}
 
   minimatch@3.1.5:
@@ -7652,6 +7672,9 @@ packages:
   undefsafe@2.0.5:
     resolution: {integrity: sha512-WxONCrssBM8TSPRqN5EmsjVrsv4A8X12J4ArBiiayv3DyyG3ZlIg6yysuuSYdZsVz3TKcTg2fd//Ujd4CHV1iA==}
 
+  undici-types@6.20.0:
+    resolution: {integrity: sha512-Ny6QZ2Nju20vw1SRHe3d9jVu6gJ+4e3+MMpqu7pqE5HT6WsTSlce++GQmK5UXS8mzV8DSYHrQH+Xrf2jVcuKNg==}
+
   undici-types@6.21.0:
     resolution: {integrity: sha512-iwDZqg0QAGrg9Rav5H4n0M64c3mkR59cJ6wQp+7C4nI0gsmExaedaYLNO44eT4AtBBwjbTiGPMlt2Md0T9H9JQ==}
 
@@ -9084,7 +9107,7 @@ snapshots:
     dependencies:
       '@eslint/object-schema': 3.0.5
       debug: 4.4.3(supports-color@9.4.0)
-      minimatch: 11.0.30
+      minimatch: 11.0.31
     transitivePeerDependencies:
       - supports-color
 
@@ -9617,6 +9640,14 @@ snapshots:
       - supports-color
       - typescript
 
+  '@kitschpatrol/mtow@1.0.0':
+    dependencies:
+      ignore: 7.0.18
+      lognow: 0.9.1
+      yargs: 18.2.1
+    transitivePeerDependencies:
+      - electron
+
   '@kitschpatrol/node-inspect-extracted@3.3.6-fork.1': {}
 
   '@kitschpatrol/prettier-config@8.16.0(@types/node@24.13.6)(supports-color@9.4.0)(svelte@5.63.0(@typescript-eslint/types@8.79.0))(typescript@6.0.3)':
@@ -10057,8 +10088,8 @@ snapshots:
   '@npmcli/map-workspaces@3.0.6':
     dependencies:
       '@npmcli/name-from-folder': 2.0.0
-      glob: 15.0.19
-      minimatch: 11.0.30
+      glob: 15.0.20
+      minimatch: 11.0.31
       read-package-json-fast: 3.0.2
 
   '@npmcli/map-workspaces@6.0.1':
@@ -10066,7 +10097,7 @@ snapshots:
       '@npmcli/name-from-folder': 5.0.0
       '@npmcli/package-json': 8.0.1
       glob: 14.0.9
-      minimatch: 11.0.30
+      minimatch: 11.0.31
 
   '@npmcli/name-from-folder@2.0.0': {}
 
@@ -10075,7 +10106,7 @@ snapshots:
   '@npmcli/package-json@5.2.1':
     dependencies:
       '@npmcli/git': 5.0.8
-      glob: 15.0.19
+      glob: 15.0.20
       hosted-git-info: 7.0.2
       json-parse-even-better-errors: 3.0.2
       normalize-package-data: 6.0.2
@@ -11076,6 +11107,10 @@ snapshots:
     dependencies:
       undici-types: 6.21.0
 
+  '@types/node@22.12.0':
+    dependencies:
+      undici-types: 6.20.0
+
   '@types/node@24.13.6':
     dependencies:
       undici-types: 7.18.2
@@ -11178,7 +11213,7 @@ snapshots:
       '@typescript-eslint/types': 8.79.0
       '@typescript-eslint/visitor-keys': 8.79.0
       debug: 4.4.3(supports-color@9.4.0)
-      minimatch: 11.0.30
+      minimatch: 11.0.31
       semver: 7.8.6
       tinyglobby: 0.2.17
       ts-api-utils: 2.5.1(typescript@6.0.3)
@@ -11490,7 +11525,7 @@ snapshots:
     dependencies:
       fast-deep-equal: 3.1.5
       fast-uri: 3.1.9
-      json-schema-traverse: 1.0.0
+      json-schema-traverse: 1.1.0
       require-from-string: 2.0.2
 
   am-i-vibing@0.5.0:
@@ -12515,7 +12550,7 @@ snapshots:
       eslint: 10.17.0(jiti@2.7.0)(supports-color@9.4.0)
       eslint-import-context: 0.2.2(@typescript-eslint/utils@8.79.0(eslint@10.17.0(jiti@2.7.0)(supports-color@9.4.0))(supports-color@9.4.0)(typescript@6.0.3))(unrs-resolver@1.13.0)
       is-glob: 4.0.3
-      minimatch: 11.0.30
+      minimatch: 11.0.31
       semver: 7.8.6
       stable-hash-x: 0.2.0
       unrs-resolver: 1.13.0
@@ -12821,7 +12856,7 @@ snapshots:
       identifier-regex: 1.1.0
       indent-string: 5.0.0
       is-builtin-module: 5.0.0
-      minimatch: 11.0.30
+      minimatch: 11.0.31
       parse5: 8.1.1
       pluralize: 8.0.0
       quote-js-string: 0.1.0
@@ -12894,7 +12929,7 @@ snapshots:
       imurmurhash: 0.1.4
       is-glob: 4.0.3
       json-stable-stringify-without-jsonify: 1.0.1
-      minimatch: 11.0.30
+      minimatch: 11.0.31
       natural-compare: 1.4.0
       optionator: 0.9.4
     optionalDependencies:
@@ -13038,6 +13073,10 @@ snapshots:
       fast-string-truncated-width: 3.0.3
 
   fast-uri@3.1.9: {}
+
+  fast-wrap-ansi@0.2.2:
+    dependencies:
+      fast-string-width: 3.0.2
 
   fast-wrap-ansi@0.2.4:
     dependencies:
@@ -13260,13 +13299,13 @@ snapshots:
 
   glob@14.0.9:
     dependencies:
-      minimatch: 11.0.30
+      minimatch: 11.0.31
       minipass: 7.1.3
       path-scurry: 3.0.3
 
-  glob@15.0.19:
+  glob@15.0.20:
     dependencies:
-      minimatch: 11.0.30
+      minimatch: 11.0.31
       path-scurry: 4.1.8
 
   global-directory@5.0.0:
@@ -13729,7 +13768,7 @@ snapshots:
 
   json-schema-traverse@0.4.1: {}
 
-  json-schema-traverse@1.0.0: {}
+  json-schema-traverse@1.1.0: {}
 
   json-stable-stringify-without-jsonify@1.0.1: {}
 
@@ -13902,6 +13941,24 @@ snapshots:
       tinyrainbow: 3.2.1
       untildify: 6.0.0
       wrap-ansi: 10.0.2
+
+  lognow@0.9.1:
+    dependencies:
+      '@kitschpatrol/node-inspect-extracted': 3.3.6-fork.1
+      '@kitschpatrol/safe-stable-stringify': 3.0.1-fork.1
+      '@loglayer/context-manager': 2.3.0
+      '@loglayer/transport': 3.3.0
+      '@loglayer/transport-log-file-rotation': 3.3.0
+      '@types/node': 22.12.0
+      defu: 6.1.7
+      fast-wrap-ansi: 0.2.2
+      filenamify: 7.0.3
+      loglayer: 9.4.0
+      next-json: 0.5.3
+      serialize-error: 13.1.0
+      terminal-size: 4.0.1
+      tinyrainbow: 3.2.1
+      untildify: 6.0.0
 
   longest-streak@3.1.0: {}
 
@@ -14532,7 +14589,7 @@ snapshots:
 
   mimic-fn@4.0.0: {}
 
-  minimatch@11.0.30:
+  minimatch@11.0.31:
     dependencies:
       '@isaacs/nonrecursive-glob-match': 1.1.14
       brace-expansion: 5.1.6
@@ -14612,7 +14669,7 @@ snapshots:
       chokidar: 3.6.0
       debug: 4.4.3(supports-color@5.5.0)
       ignore-by-default: 1.0.1
-      minimatch: 11.0.30
+      minimatch: 11.0.31
       pstree.remy: 1.1.8
       semver: 7.8.6
       simple-update-notifier: 2.0.0
@@ -16512,6 +16569,8 @@ snapshots:
 
   undefsafe@2.0.5: {}
 
+  undici-types@6.20.0: {}
+
   undici-types@6.21.0: {}
 
   undici-types@7.18.2: {}
@@ -16530,7 +16589,7 @@ snapshots:
       '@types/unist': 3.0.3
       debug: 4.4.3(supports-color@9.4.0)
       extend: 3.0.2
-      glob: 15.0.19
+      glob: 15.0.20
       ignore: 7.0.18
       is-empty: 1.2.0
       is-plain-obj: 4.1.0
@@ -16559,7 +16618,7 @@ snapshots:
       is-empty: 1.2.0
       is-plain-obj: 4.1.0
       load-plugin: 7.0.1
-      minimatch: 11.0.30
+      minimatch: 11.0.31
       parse-json: 8.3.0
       trough: 2.2.0
       unist-util-inspect: 8.1.0

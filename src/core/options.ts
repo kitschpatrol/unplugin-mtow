@@ -1,4 +1,4 @@
-import type { CheckOptions } from 'mtow'
+import type { CheckOptions } from '@kitschpatrol/mtow'
 
 /** `Omit` for each part of a union, to keep tiers tied to their provider. */
 type OmitFromEach<Union, Key extends PropertyKey> = Union extends unknown ? Omit<Union, Key> : never

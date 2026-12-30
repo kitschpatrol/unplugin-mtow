@@ -78,7 +78,7 @@
 		"test": "vitest run"
 	},
 	"dependencies": {
-		"mtow": "link:../mtow",
+		"@kitschpatrol/mtow": "^1.0.0",
 		"unplugin": "^3.8.0"
 	},
 	"devDependencies": {

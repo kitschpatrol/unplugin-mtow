@@ -1,7 +1,7 @@
 import type { Compiler as RspackCompiler, Stats as RspackStats } from '@rspack/core'
 import type { UnpluginInstance } from 'unplugin'
 import type { Stats, Compiler as WebpackCompiler } from 'webpack'
-import { validateOptions } from 'mtow'
+import { validateOptions } from '@kitschpatrol/mtow'
 import path from 'node:path'
 import { createUnplugin } from 'unplugin'
 import type { Options } from './core/options'

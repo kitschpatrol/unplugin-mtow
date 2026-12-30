@@ -127,6 +127,51 @@ describe('vite', () => {
 		expect(getMessages().info).toHaveLength(2)
 	})
 
+	it('should check the site if the last environment stays in memory', async () => {
+		const directory = await createProject({ 'public/video.mp4': oversize })
+		const { ssr, ...environments } = environmentConfig.environments!
+
+		const builder = await createBuilder({
+			builder: {},
+			configFile: false,
+			customLogger: createViteLogger().customLogger,
+			environments: { ...environments, ssr: { build: { ...ssr!.build, write: false } } },
+			plugins: [mtow()],
+			root: directory,
+		})
+		await expect(builder.buildApp()).rejects.toThrow(path.join(directory, 'dist/client'))
+	})
+
+	it('should not check old output after a failed build with the same plugin', async () => {
+		const directory = await createProject({ 'public/video.mp4': oversize })
+		const { customLogger, getMessages } = createViteLogger()
+		const config = {
+			builder: {},
+			configFile: false,
+			customLogger,
+			environments: environmentConfig.environments!,
+			plugins: [mtow()],
+			root: directory,
+		} satisfies InlineConfig
+
+		await writeFiles(directory, { 'main.js': "import './missing.js'" })
+		const { client, ssr } = config.environments
+		const brokenBuilder = await createBuilder({
+			...config,
+			environments: {
+				client: { build: { ...client!.build, rolldownOptions: { input: './package.json' } } },
+				ssr: ssr!,
+			},
+		})
+		await expect(brokenBuilder.buildApp()).rejects.toThrow('missing.js')
+		expect(getMessages().error.join('\n')).not.toContain('limit')
+
+		await writeFiles(directory, { 'main.js': '', 'public/video.mp4': 1 })
+		const builder = await createBuilder(config)
+		await builder.buildApp()
+		expect(getMessages().info).toHaveLength(1)
+	})
+
 	it("should check Cloudflare's build output, including the Worker", async () => {
 		const directory = await createProject()
 		const { customLogger, getMessages } = createViteLogger()
@@ -289,6 +334,31 @@ describe('vite', () => {
 			}),
 		).rejects.toThrow('Original problem')
 		expect(getMessages().info).toEqual([])
+		expect(getMessages().error.join('\n')).not.toContain('limit')
+	})
+
+	it('should only report the original error if the last environment fails', async () => {
+		const directory = await createProject({ 'public/video.mp4': oversize })
+		const { customLogger, getMessages } = createViteLogger()
+
+		const builder = await createBuilder({
+			builder: {},
+			configFile: false,
+			customLogger,
+			environments: environmentConfig.environments!,
+			plugins: [
+				mtow(),
+				{
+					applyToEnvironment: ({ name }) => name === 'ssr',
+					buildEnd() {
+						throw new Error('Original problem')
+					},
+					name: 'broken',
+				},
+			],
+			root: directory,
+		})
+		await expect(builder.buildApp()).rejects.toThrow('Original problem')
 		expect(getMessages().error.join('\n')).not.toContain('limit')
 	})
 

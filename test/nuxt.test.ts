@@ -67,9 +67,10 @@ describe('nuxt', () => {
 		const directory = await createProject(output)
 		spyOnOutput()
 		await expect(buildNuxt(directory)).rejects.toThrow('65 MiB Worker')
-		await expect(buildNuxt(directory, { preset: 'cloudflare-module-legacy' })).rejects.toThrow(
-			'65 MiB Worker',
-		)
+		for (const preset of ['cloudflare-module-legacy', 'cloudflare-worker']) {
+			await expect(buildNuxt(directory, { preset })).rejects.toThrow('65 MiB Worker')
+		}
+
 		await expect(buildNuxt(directory, { preset: 'node-server' })).resolves.toBe(true)
 		await expect(buildNuxt(directory, { provider: 'netlify' })).resolves.toBe(true)
 	})

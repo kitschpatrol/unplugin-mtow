@@ -22,7 +22,7 @@ describe('webpack', () => {
 			plugins: [mtow()],
 		})
 
-		const errors = await new Promise<string[]>((resolve, reject) => {
+		const errors = await new Promise<Error[]>((resolve, reject) => {
 			webpack([
 				getConfig('large', './main.js'),
 				getConfig('broken', './missing.js'),
@@ -31,14 +31,16 @@ describe('webpack', () => {
 				if (error) {
 					reject(error)
 				} else {
-					resolve(stats?.toJson().errors?.map(({ message }) => message) ?? [])
+					resolve(stats?.stats.flatMap(({ compilation }) => compilation.errors) ?? [])
 				}
 			})
 		})
 
-		expect(errors).toHaveLength(2)
-		expect(errors.join('\n')).toContain('Over 1 limit')
-		expect(errors.join('\n')).toContain("Can't resolve './missing.js'")
+		expect(errors.map(({ message }) => message)).toEqual([
+			expect.stringContaining('Over 1 limit'),
+			expect.stringContaining("Can't resolve './missing.js'"),
+		])
+		expect(errors[0]?.stack).toBeUndefined()
 		expect(messages.error).toHaveLength(1)
 		expect(messages.info).toEqual([expect.stringContaining(path.join(directory, 'dist/small'))])
 	})

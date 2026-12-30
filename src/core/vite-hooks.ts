@@ -51,7 +51,7 @@ export function createViteHooks(options: Options): Record<'check' | 'start', Par
 	let isBuildingApp = false
 	let lastEnvironment: string | undefined
 	let outputs: Output[] = []
-	const unfinishedEnvironments = new Set<string | undefined>()
+	const finishedEnvironments = new Set<string | undefined>()
 
 	async function check(): Promise<void> {
 		// Frameworks can copy files here without Vite. Older output is from another build.
@@ -97,15 +97,17 @@ export function createViteHooks(options: Options): Record<'check' | 'start', Par
 			closeBundle: {
 				async handler() {
 					const environment = getEnvironment(this)?.name
-					if (unfinishedEnvironments.delete(environment)) {
-						// The build failed, and an earlier output would hide the error
+					const isFinished = finishedEnvironments.delete(environment)
+					if (!isFinished) {
+						// The build failed, and checking an earlier output would hide the error
 						outputs = outputs.filter((output) => output.environment !== environment)
 						return
 					}
 
-					const isLast = lastEnvironment === undefined || environment === lastEnvironment
-					const hasOutput = outputs.some((output) => output.environment === environment)
-					if (!isBuildingApp && isLast && hasOutput) {
+					// The last environment might not have any output itself
+					const isLast = environment === lastEnvironment
+					const hasOutput = outputs.some((output) => isLast || output.environment === environment)
+					if (hasOutput && !isBuildingApp && (isLast || lastEnvironment === undefined)) {
 						await check()
 					}
 				},
@@ -118,9 +120,17 @@ export function createViteHooks(options: Options): Record<'check' | 'start', Par
 				startTime = Date.now()
 				lastEnvironment = undefined
 			},
+			generateBundle: {
+				handler(_outputOptions, _bundle, isWrite) {
+					if (!isWrite) {
+						finishedEnvironments.add(getEnvironment(this)?.name)
+					}
+				},
+				order: 'post',
+			},
 			renderStart: {
 				handler() {
-					unfinishedEnvironments.add(getEnvironment(this)?.name)
+					finishedEnvironments.delete(getEnvironment(this)?.name)
 				},
 				order: 'pre',
 			},
@@ -128,7 +138,7 @@ export function createViteHooks(options: Options): Record<'check' | 'start', Par
 			writeBundle: {
 				handler({ dir, file }) {
 					const environment = getEnvironment(this)
-					unfinishedEnvironments.delete(environment?.name)
+					finishedEnvironments.add(environment?.name)
 					if (this.meta.watchMode) {
 						return
 					}
@@ -154,6 +164,8 @@ export function createViteHooks(options: Options): Record<'check' | 'start', Par
 				// eslint-disable-next-line ts/require-await -- Vite's type is a promise
 				async handler() {
 					isBuildingApp = true
+					// A failed build can leave some behind
+					outputs = []
 				},
 				order: 'pre',
 			},

@@ -288,9 +288,14 @@ The plugin checks the folder that your build tool writes the site to, whatever i
 
 In Vite, Astro, Nuxt, and Rsbuild, it leaves out server builds, since browsers don't load their output. In other tools, only add the plugin to the build for browsers. Server files inside of the site's folder always count, because they're uploaded with it.
 
-It runs at the last point your build tool offers. Files that a script adds after the build don't count, so run the [mtow CLI](https://github.com/kitschpatrol/mtow#cli) at the end of the script instead. Do the same if separate commands build the client and the server, and you need the `folder` or `worker` option.
-
 If a script runs several builds at the same time, call `mtow()` for each one.
+
+The plugin runs at the last point your build tool offers, but sometimes that's too early. Run the [mtow CLI](https://github.com/kitschpatrol/mtow#cli) after the build instead if:
+
+- A script adds more files after the build.
+- Separate commands build the client and the server, and you need the `folder` or `worker` option.
+- You need the `worker` option in Vite 6 or older.
+- Several builds run at the same time, and one writes to a folder inside of another one's. This can also happen in a list of webpack or Rspack configurations.
 
 #### Frameworks
 
@@ -316,11 +321,11 @@ The plugin finds your Worker's code if the build creates a `.cloudflare/output` 
 
 With other tools, tell it where to look:
 
-| Tool                                  | What to do                                                                                                                                |
-| ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| Version 1 of Cloudflare's Vite plugin | Set `worker: 'dist/my_worker'`, with the name of your Worker. In Vite 6, leave out `folder`, because the Worker is built before the site. |
-| Versions 13 and 14 of Astro's adapter | Set `worker: 'dist/server'`. If your site has a base path, also set `folder: 'dist/client'`, or it misses `_headers` and `_redirects`.    |
-| Nitro without Nuxt                    | Set `worker: '.output/server'`                                                                                                            |
+| Tool                                  | What to do                                                                                                                             |
+| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Version 1 of Cloudflare's Vite plugin | Set `worker: 'dist/my_worker'`, with the name of your Worker.                                                                          |
+| Versions 13 and 14 of Astro's adapter | Set `worker: 'dist/server'`. If your site has a base path, also set `folder: 'dist/client'`, or it misses `_headers` and `_redirects`. |
+| Nitro without Nuxt                    | Set `worker: '.output/server'`                                                                                                         |
 
 If there are several Workers in `.cloudflare/output`, the plugin only checks the default one. To check another one, add the plugin again with its folder:
 

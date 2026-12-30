@@ -16,6 +16,7 @@ type RollupHooks = {
 		handler: (outputOptions: unknown, bundle: unknown, isWrite: boolean) => void
 		order: 'post'
 	}
+	options: () => void
 	renderStart: {
 		handler: (
 			outputOptions: unknown,
@@ -37,16 +38,16 @@ type RollupHooks = {
 export function createRollupHooks(options: Options): RollupHooks {
 	const folders = new Set<string>()
 	let root = process.cwd()
-	let isWriting = false
+	let unfinishedCount = 0
 
 	return {
 		closeBundle: {
 			async handler(error) {
-				// Rolldown doesn't pass errors from its output, so look for output that didn't finish
-				const hasFailed = error !== undefined || isWriting
+				// Rolldown and Rollup 4 don't pass errors from output, so look for output that didn't finish
+				const hasFailed = error !== undefined || unfinishedCount > 0
 				const writtenFolders = [...folders]
 				folders.clear()
-				isWriting = false
+				unfinishedCount = 0
 
 				if (!hasFailed && !this.meta.watchMode && writtenFolders.length > 0) {
 					await checkBuild(options, { folders: writtenFolders, root })
@@ -58,21 +59,27 @@ export function createRollupHooks(options: Options): RollupHooks {
 		generateBundle: {
 			handler(_outputOptions, _bundle, isWrite) {
 				// Output that stays in memory is finished here
-				isWriting = isWrite
+				if (!isWrite) {
+					unfinishedCount--
+				}
 			},
 			order: 'post',
+		},
+		options() {
+			// An earlier build with the same plugin can fail without closing its bundle
+			unfinishedCount = 0
 		},
 		renderStart: {
 			handler(_outputOptions, inputOptions) {
 				// Only Rolldown has this option
 				root = 'cwd' in inputOptions ? path.resolve(inputOptions.cwd) : process.cwd()
-				isWriting = true
+				unfinishedCount++
 			},
 			order: 'pre',
 		},
 		writeBundle: {
 			handler({ dir, file }) {
-				isWriting = false
+				unfinishedCount--
 				// Rolldown writes to `dist` by default, without filling in the option
 				folders.add(path.resolve(root, dir ?? (file === undefined ? 'dist' : path.dirname(file))))
 			},

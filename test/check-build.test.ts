@@ -32,6 +32,20 @@ describe('checkBuild', () => {
 		expect(logger.messages.error[0]).toContain('26 MiB  a/video.mp4')
 	})
 
+	it('should fail without a stack if there is nothing to check', async () => {
+		const root = await createProject()
+		const result = checkBuild({ folder: 'missing' }, { folders: [], root })
+		await expect(result).rejects.toThrow('No folder at')
+		await expect(result).rejects.toSatisfy((error: Error) => error.stack === undefined)
+	})
+
+	it('should keep the stack of unexpected errors', async () => {
+		const root = await createProject()
+		const result = checkBuild({ folder: 'x'.repeat(300) }, { folders: [], root })
+		await expect(result).rejects.toThrow('ENAMETOOLONG')
+		await expect(result).rejects.toSatisfy((error: Error) => error.stack !== undefined)
+	})
+
 	it('should warn about files that are close to a limit by default', async () => {
 		const root = await createProject({ 'dist/video.mp4': almostOversize })
 		const build = { folders: [path.join(root, 'dist')], root }

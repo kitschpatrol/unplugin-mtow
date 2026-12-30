@@ -43,6 +43,26 @@ function logReport(report: Report, logger: Logger): void {
 	}
 }
 
+/** Build tools print the stack, but it only leads to the plugin's own code. */
+function hideStack(error: Error): void {
+	delete error.stack
+	// Bun prints the source code at this location instead
+	Reflect.deleteProperty(error, 'sourceURL')
+}
+
+async function checkTarget(options: CheckOptions): Promise<Report> {
+	try {
+		return await checkLimits(options)
+	} catch (error) {
+		// Keep the stack of bugs, like a `TypeError`, and of errors from the file system, which have a code
+		if (error instanceof Error && error.name === 'Error' && !('code' in error)) {
+			hideStack(error)
+		}
+
+		throw error
+	}
+}
+
 /**
  * Compare a finished build to the limits, and log the result. Does nothing if
  * the build has no site, unless the options say what to check.
@@ -61,7 +81,7 @@ export async function checkBuild(
 ): Promise<void> {
 	const reports = await Promise.all(
 		getTargets(options, folders).map(async (folder) =>
-			checkLimits({
+			checkTarget({
 				...options,
 				folder: typeof folder === 'string' ? path.resolve(root, folder) : folder,
 				worker: options.worker === undefined ? undefined : path.resolve(root, options.worker),
@@ -79,9 +99,6 @@ export async function checkBuild(
 	}
 
 	const error = new Error(failures.map((report) => formatSummary(report)).join('\n'))
-	// Build tools print the stack, which only leads to their own code
-	delete error.stack
-	// Bun prints the source code at this location instead
-	Reflect.deleteProperty(error, 'sourceURL')
+	hideStack(error)
 	throw error
 }

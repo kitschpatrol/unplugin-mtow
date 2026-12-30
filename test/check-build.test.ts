@@ -41,8 +41,9 @@ describe('checkBuild', () => {
 
 	it('should keep the stack of unexpected errors', async () => {
 		const root = await createProject()
-		const result = checkBuild({ folder: 'x'.repeat(300) }, { folders: [], root })
-		await expect(result).rejects.toThrow('ENAMETOOLONG')
+		// Node.js rejects this itself, so the error is the same on every platform
+		const result = checkBuild({ folder: 'null\0byte' }, { folders: [], root })
+		await expect(result).rejects.toThrow('without null bytes')
 		await expect(result).rejects.toSatisfy((error: Error) => error.stack !== undefined)
 	})
 

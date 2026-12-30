@@ -241,6 +241,8 @@ Within all limits for Cloudflare Workers (Free): 1,202 files, 65.4 MiB in dist
 
 If it's close to a limit, the plugin prints the full report as a warning. If it's over one, the plugin prints the report and fails the build, so a script like `vite build && wrangler deploy` stops before it uploads anything.
 
+Some limits are only recommendations, or don't apply to every way of deploying, like all of Vercel's. Going over one of those is a warning too. They're marked with \* in mtow's [list of limits](https://github.com/kitschpatrol/mtow#limits).
+
 The plugin doesn't check development servers or watch mode, except in esbuild, which doesn't tell plugins the difference.
 
 ### Options
@@ -249,7 +251,7 @@ The plugin doesn't check development servers or watch mode, except in esbuild, w
 | ---------- | ----------------- | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | `provider` | `string`          | `'cloudflare-workers'` | Where you host the site. See mtow's [list of providers](https://github.com/kitschpatrol/mtow#limits).                                    |
 | `tier`     | `string`          | `'free'`               | Your plan with the provider. Every provider has a `free` one.                                                                            |
-| `warn`     | `number \| false` | `80`                   | Percentage of a limit to start warning at, or `false` for no warnings.                                                                   |
+| `warn`     | `number \| false` | `80`                   | Percentage of a limit to start warning at, or `false` for no warnings, which also skips limits that are only recommendations.            |
 | `strict`   | `boolean`         | `false`                | Fail the build on warnings too.                                                                                                          |
 | `folder`   | `string \| false` | Your build's output    | Folder to check, relative to your project's root, or `false` to only check `worker`. [Some frameworks](#frameworks) need this.           |
 | `worker`   | `string`          |                        | File or folder with bundled Cloudflare Worker code, relative to your project's root. [Usually found automatically](#cloudflare-workers). |
@@ -282,33 +284,48 @@ mtow({ strict: process.env.CI !== undefined })
 
 #### Which folder it checks
 
-The plugin checks the folder that your build tool writes the site to, whatever it's called. It ignores the output of server builds, since browsers don't load it. If there's a new `.cloudflare/output` folder, it checks that instead, since it's what Cloudflare deploys.
+The plugin checks the folder that your build tool writes the site to, whatever it's called. If there's a new `.cloudflare/output` folder, it checks that instead, since it's what Cloudflare deploys.
 
-It runs at the last point your build tool offers. Files that a script adds after the build don't count, so run the [mtow CLI](https://github.com/kitschpatrol/mtow#cli) at the end of the script instead.
+In Vite, Astro, Nuxt, and Rsbuild, it leaves out server builds, since browsers don't load their output. In other tools, only add the plugin to the build for browsers. Server files inside of the site's folder always count, because they're uploaded with it.
+
+It runs at the last point your build tool offers. Files that a script adds after the build don't count, so run the [mtow CLI](https://github.com/kitschpatrol/mtow#cli) at the end of the script instead. Do the same if separate commands build the client and the server, and you need the `folder` or `worker` option.
+
+If a script runs several builds at the same time, call `mtow()` for each one.
 
 #### Frameworks
 
 SvelteKit 3 with Cloudflare's adapter, React Router 8, and TanStack Start work without any options. Others save the finished site to a folder that Vite doesn't know about, or after Vite is done:
 
-| Framework                           | What to do                                            |
-| ----------------------------------- | ----------------------------------------------------- |
-| SvelteKit 3 with the static adapter | Set `folder: 'build'`                                 |
-| SvelteKit 2                         | Run the mtow CLI instead: `vite build && mtow build`  |
-| React Router 7 with prerendering    | Set `folder: 'build/client'`                          |
-| VitePress                           | Run the mtow CLI instead: `mtow docs/.vitepress/dist` |
+| Framework                             | What to do                                                            |
+| ------------------------------------- | --------------------------------------------------------------------- |
+| SvelteKit 3 with the static adapter   | Set `folder: 'build'`                                                 |
+| SvelteKit 2 with the static adapter   | Run the mtow CLI instead: `vite build && mtow build`                  |
+| SvelteKit 2 with Cloudflare's adapter | Run the mtow CLI instead: `vite build && mtow .svelte-kit/cloudflare` |
+| React Router 7 with prerendering      | Set `folder: 'build/client'`                                          |
+| VitePress                             | Run the mtow CLI instead: `mtow docs/.vitepress/dist`                 |
 
-In React Router 7, the plugin prints two results. Only the second one counts the prerendered pages.
+The CLI is in a separate package, so install `mtow` too if you need it.
 
-Use the Astro integration instead of adding the Vite plugin to your Astro configuration, because Vite is done before Astro saves any pages. The integration waits for the others to finish, even if it isn't last in the list.
+With `folder` set, React Router 7 prints two results, and only the second one counts the prerendered pages.
+
+Use the Astro integration instead of adding the Vite plugin to your Astro configuration, because Vite is done before Astro saves any pages. If all of your pages are rendered on demand and you don't have any static files, the build fails because there's no site to check. In that case, leave out the integration, or set `worker` if you deploy to Cloudflare.
 
 #### Cloudflare Workers
 
 The plugin finds your Worker's code if the build creates a `.cloudflare/output` folder. Version 2 of [Cloudflare's Vite plugin](https://developers.cloudflare.com/workers/vite-plugin/) and version 15 of Astro's Cloudflare adapter both do. The Nuxt module finds it in Nitro's output.
 
-Version 1 of the Vite plugin gives each Worker a folder of its own, so set `worker` to the one you want to check. If there's no site to go with it, set `folder` to `false` too:
+With other tools, tell it where to look:
+
+| Tool                                  | What to do                                                                                                                                |
+| ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Version 1 of Cloudflare's Vite plugin | Set `worker: 'dist/my_worker'`, with the name of your Worker. In Vite 6, leave out `folder`, because the Worker is built before the site. |
+| Versions 13 and 14 of Astro's adapter | Set `worker: 'dist/server'`. If your site has a base path, also set `folder: 'dist/client'`, or it misses `_headers` and `_redirects`.    |
+| Nitro without Nuxt                    | Set `worker: '.output/server'`                                                                                                            |
+
+If there are several Workers in `.cloudflare/output`, the plugin only checks the default one. To check another one, add the plugin again with its folder:
 
 ```ts
-mtow({ folder: false, worker: 'dist/my_worker' })
+mtow({ folder: '.cloudflare/output/v1/workers/api' })
 ```
 
 #### Dry runs

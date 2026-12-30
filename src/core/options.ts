@@ -1,7 +1,10 @@
 import type { CheckOptions } from 'mtow'
 
+/** `Omit` for each part of a union, to keep tiers tied to their provider. */
+type OmitFromEach<Union, Key extends PropertyKey> = Union extends unknown ? Omit<Union, Key> : never
+
 /** Accepts every option of mtow's `checkLimits`. */
-export type Options = Omit<CheckOptions, 'folder' | 'worker'> & {
+export type Options = OmitFromEach<CheckOptions, 'folder' | 'worker'> & {
 	/**
 	 * Folder to check, relative to your project's root. False only checks
 	 * `worker`.

@@ -16,4 +16,15 @@ describe('options', () => {
 			}).toThrow('Cloudflare Workers has no "payed" tier. Use one of: free, paid.')
 		},
 	)
+
+	it('should only accept tiers of the provider', () => {
+		expect(() => vite({ provider: 'netlify', tier: 'pro' })).not.toThrow()
+		// @ts-expect-error - Netlify doesn't have this tier
+		expect(() => vite({ provider: 'netlify', tier: 'paid' })).toThrow('Netlify has no "paid" tier')
+	})
+
+	it('should reject empty paths instead of checking the root', () => {
+		expect(() => vite({ folder: '' })).toThrow('The path of the build folder is empty')
+		expect(() => vite({ worker: '' })).toThrow('The path of the Worker is empty')
+	})
 })

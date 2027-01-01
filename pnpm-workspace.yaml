@@ -2,9 +2,6 @@ allowBuilds:
   core-js: false
   esbuild: true
 ignoreWorkspaceRootCheck: true
-minimumReleaseAgeExclude:
-  - '@kitschpatrol/mtow@1.0.0'
-  - lognow@0.9.1
 overrides:
   # Farm 2 declares Vite 5 but never imports it. Remove when Farm drops or updates the dependency.
   '@farmfe/core@2>vite@5': '-'
